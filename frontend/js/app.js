@@ -1,76 +1,95 @@
 
 // TechStore Application
 
-// Get cart from browser local storage
 function getCart() {
-    return JSON.parse(localStorage.getItem("techstore_cart")) || [];
+    try {
+        return JSON.parse(localStorage.getItem("techstore_cart")) || [];
+    } catch (error) {
+        console.error("Unable to read cart:", error);
+        return [];
+    }
 }
 
-// Save cart to browser local storage
 function saveCart(cart) {
     localStorage.setItem("techstore_cart", JSON.stringify(cart));
 }
 
-// Add product to cart
-function addToCart(productId, name, price) {
+function addToCart(productId, name, price, quantity = 1) {
+    const cart = getCart();
 
-    let cart = getCart();
-
-    let existingProduct = cart.find(
-        item => item.productId === productId
+    const existingProduct = cart.find(
+        item => Number(item.productId) === Number(productId)
     );
 
+    const safePrice =
+        Number.isFinite(Number(price)) && price !== null && Number(price) > 0
+            ? Number(price)
+            : null;
+
     if (existingProduct) {
-        existingProduct.quantity += 1;
+        existingProduct.quantity += quantity;
+
+        // Update price if a valid price is supplied later.
+        if (safePrice !== null) {
+            existingProduct.price = safePrice;
+        }
     } else {
         cart.push({
-            productId: productId,
+            productId: Number(productId),
             name: name,
-            price: price,
-            quantity: 1
+            price: safePrice,
+            quantity: quantity
         });
     }
 
     saveCart(cart);
-
     alert(name + " added to your cart successfully!");
 }
 
-// Get total cart items
 function getCartCount() {
-
-    let cart = getCart();
-
-    return cart.reduce(
-        (total, item) => total + item.quantity,
+    return getCart().reduce(
+        (total, item) => total + Number(item.quantity || 0),
         0
     );
 }
 
-// Calculate total cart price
 function getCartTotal() {
+    return getCart().reduce((total, item) => {
+        if (item.price === null || item.price === undefined) {
+            return total;
+        }
 
-    let cart = getCart();
+        return total + Number(item.price) * Number(item.quantity || 0);
+    }, 0);
+}
 
-    return cart.reduce(
-        (total, item) => total + item.price * item.quantity,
-        0
+function hasPendingPrices() {
+    return getCart().some(
+        item => item.price === null || item.price === undefined
     );
 }
 
-// Format price in Indian currency
 function formatPrice(price) {
+    if (price === null || price === undefined || !Number.isFinite(Number(price))) {
+        return "Price to be updated";
+    }
 
     return new Intl.NumberFormat("en-IN", {
         style: "currency",
         currency: "INR",
         maximumFractionDigits: 0
-    }).format(price);
+    }).format(Number(price));
 }
 
-// Display welcome message
 document.addEventListener("DOMContentLoaded", function () {
-
     console.log("TechStore Frontend Loaded Successfully");
 
+    const cartLinks = document.querySelectorAll('a[href="cart.html"]');
+
+    cartLinks.forEach(link => {
+        const count = getCartCount();
+        if (count > 0) {
+            link.textContent = `Cart (${count})`;
+        }
+    });
 });

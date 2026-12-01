@@ -8,34 +8,52 @@
     <link rel="stylesheet" href="../css/style.css">
 
     <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #fff;
+            color: #1d1d1f;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
         .cart-container {
-            max-width: 1000px;
-            margin: 60px auto;
+            max-width: 1050px;
+            margin: 55px auto;
             padding: 20px;
         }
 
         .cart-container h1 {
-            text-align: center;
-            margin-bottom: 35px;
+            font-size: 38px;
+            letter-spacing: -1px;
+            margin-bottom: 10px;
+        }
+
+        .cart-subtitle {
+            color: #6e6e73;
+            margin-bottom: 30px;
         }
 
         .cart-item {
-            display: flex;
-            justify-content: space-between;
+            display: grid;
+            grid-template-columns: 1fr auto auto;
             align-items: center;
-            gap: 15px;
-            padding: 20px;
+            gap: 25px;
+            padding: 22px;
             background: #f5f5f7;
-            border-radius: 12px;
-            margin-bottom: 15px;
+            border-radius: 18px;
+            margin-bottom: 14px;
         }
 
         .cart-item h3 {
-            margin-bottom: 8px;
+            font-size: 17px;
+            margin: 0 0 8px;
         }
 
         .cart-item p {
-            color: #666;
+            color: #6e6e73;
+            margin: 0;
+            font-size: 14px;
         }
 
         .quantity-controls {
@@ -45,189 +63,279 @@
         }
 
         .quantity-controls button {
-            padding: 7px 13px;
+            width: 34px;
+            height: 34px;
+            border: 0;
+            border-radius: 50%;
+            background: #fff;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .quantity-controls span {
+            min-width: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .cart-item-total {
+            text-align: right;
+            min-width: 130px;
+        }
+
+        .cart-item-total h3 {
+            margin-bottom: 10px;
         }
 
         .remove-btn {
-            background: #dc3545;
+            border: 0;
+            background: transparent;
+            color: #d93025;
+            cursor: pointer;
+            font-size: 13px;
+            padding: 5px 0;
         }
 
         .cart-summary {
             background: #f5f5f7;
             padding: 25px;
-            border-radius: 12px;
+            border-radius: 18px;
             margin-top: 25px;
             text-align: right;
         }
 
         .cart-summary h2 {
+            font-size: 25px;
+            margin: 0 0 10px;
+        }
+
+        .pending-note {
+            color: #8a5a00;
+            font-size: 13px;
             margin-bottom: 20px;
         }
 
         .checkout-btn {
             background: #0071e3;
             color: white;
-            padding: 13px 25px;
+            padding: 14px 25px;
             border: none;
             border-radius: 25px;
             cursor: pointer;
+            font-size: 15px;
         }
+
+        .checkout-btn:hover { background: #0077ed; }
 
         .empty-cart {
             text-align: center;
-            padding: 50px 10px;
-            color: #777;
+            padding: 65px 15px;
+            color: #6e6e73;
+            background: #f5f5f7;
+            border-radius: 18px;
         }
 
-        @media (max-width: 600px) {
-            .cart-item {
-                flex-direction: column;
-                align-items: flex-start;
+        .empty-cart h2 {
+            color: #1d1d1f;
+            margin-bottom: 10px;
+        }
+
+        .continue-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #0071e3;
+            text-decoration: none;
+        }
+
+        @media (max-width: 650px) {
+            .cart-container {
+                margin: 25px auto;
+                padding: 15px;
             }
+
+            .cart-container h1 { font-size: 30px; }
+
+            .cart-item {
+                grid-template-columns: 1fr;
+                gap: 15px;
+                padding: 18px;
+            }
+
+            .cart-item-total {
+                text-align: left;
+            }
+
+            .cart-summary {
+                text-align: left;
+            }
+
+            .checkout-btn { width: 100%; }
         }
     </style>
 </head>
 
 <body>
 
-    <!-- Navigation -->
-    <header class="navbar">
-        <div class="logo">TechStore<span>.</span></div>
+<header class="navbar">
+    <div class="logo">TechStore<span>.</span></div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="login.html">Login</a>
+        <a href="cart.html">Cart</a>
+    </nav>
+</header>
 
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="index.html#products">Products</a>
-            <a href="login.html">Login</a>
-        </nav>
-    </header>
+<main class="cart-container">
+    <h1>Your Bag.</h1>
+    <p class="cart-subtitle">Review your selected products before checkout.</p>
 
-    <!-- Cart Section -->
-    <section class="cart-container">
+    <div id="cartItems"></div>
+    <div class="cart-summary" id="cartSummary"></div>
+</main>
 
-        <h1>Shopping Cart</h1>
+<footer>
+    <h3>TechStore.</h3>
+    <p>Technology that moves you forward.</p>
+    <p>© 2026 TechStore. All rights reserved.</p>
+</footer>
 
-        <div id="cartItems"></div>
+<script src="../js/app.js"></script>
+<script>
+    const cartItemsContainer = document.getElementById("cartItems");
+    const cartSummary = document.getElementById("cartSummary");
 
-        <div class="cart-summary" id="cartSummary">
-            <h2>Total: ₹0</h2>
+    function displayCart() {
+        const cart = getCart();
+        cartItemsContainer.innerHTML = "";
 
-            <button class="checkout-btn" onclick="checkout()">
+        if (cart.length === 0) {
+            cartItemsContainer.innerHTML = `
+                <div class="empty-cart">
+                    <h2>Your bag is empty.</h2>
+                    <p>Discover products and add your favourites.</p>
+                    <a class="continue-link" href="products.html">Continue Shopping →</a>
+                </div>
+            `;
+
+            cartSummary.style.display = "none";
+            return;
+        }
+
+        cartSummary.style.display = "block";
+
+        cart.forEach((item, index) => {
+            const itemPrice =
+                item.price === null || item.price === undefined
+                    ? "Price to be updated"
+                    : formatPrice(item.price);
+
+            const lineTotal =
+                item.price === null || item.price === undefined
+                    ? "Price to be updated"
+                    : formatPrice(Number(item.price) * Number(item.quantity));
+
+            const row = document.createElement("article");
+            row.className = "cart-item";
+
+            const details = document.createElement("div");
+
+            const title = document.createElement("h3");
+            title.textContent = item.name;
+
+            const price = document.createElement("p");
+            price.textContent = itemPrice;
+
+            details.append(title, price);
+
+            const quantityControls = document.createElement("div");
+            quantityControls.className = "quantity-controls";
+
+            const minus = document.createElement("button");
+            minus.type = "button";
+            minus.textContent = "−";
+            minus.setAttribute("aria-label", "Decrease quantity");
+            minus.addEventListener("click", () => changeQuantity(index, -1));
+
+            const quantity = document.createElement("span");
+            quantity.textContent = item.quantity;
+
+            const plus = document.createElement("button");
+            plus.type = "button";
+            plus.textContent = "+";
+            plus.setAttribute("aria-label", "Increase quantity");
+            plus.addEventListener("click", () => changeQuantity(index, 1));
+
+            quantityControls.append(minus, quantity, plus);
+
+            const totalBox = document.createElement("div");
+            totalBox.className = "cart-item-total";
+
+            const total = document.createElement("h3");
+            total.textContent = lineTotal;
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "remove-btn";
+            remove.textContent = "Remove";
+            remove.addEventListener("click", () => removeItem(index));
+
+            totalBox.append(total, remove);
+            row.append(details, quantityControls, totalBox);
+            cartItemsContainer.appendChild(row);
+        });
+
+        const pending = hasPendingPrices();
+
+        cartSummary.innerHTML = `
+            <h2>Subtotal: ${formatPrice(getCartTotal())}</h2>
+            ${pending
+                ? '<p class="pending-note">Some products do not have confirmed prices yet. Final total will be available after prices are added.</p>'
+                : '<p class="pending-note">Price total before shipping and taxes.</p>'}
+            <button class="checkout-btn" type="button" onclick="checkout()">
                 Proceed to Checkout
             </button>
-        </div>
+        `;
+    }
 
-    </section>
+    function changeQuantity(index, change) {
+        const cart = getCart();
 
-    <!-- Footer -->
-    <footer>
-        <h3>TechStore.</h3>
-        <p>Technology that moves you forward.</p>
-        <p>© 2026 TechStore. All rights reserved.</p>
-    </footer>
+        if (!cart[index]) return;
 
-    <script src="../js/app.js"></script>
+        cart[index].quantity += change;
 
-    <script>
-        function displayCart() {
-
-            const cart = getCart();
-            const cartItems = document.getElementById("cartItems");
-            const cartSummary = document.getElementById("cartSummary");
-
-            cartItems.innerHTML = "";
-
-            if (cart.length === 0) {
-                cartItems.innerHTML = `
-                    <div class="empty-cart">
-                        <h2>Your cart is empty</h2>
-                        <p>Add some products to continue shopping.</p>
-                        <br>
-                        <a href="index.html">Continue Shopping</a>
-                    </div>
-                `;
-
-                cartSummary.style.display = "none";
-                return;
-            }
-
-            cartSummary.style.display = "block";
-
-            cart.forEach((item, index) => {
-
-                cartItems.innerHTML += `
-                    <div class="cart-item">
-
-                        <div>
-                            <h3>${item.name}</h3>
-                            <p>${formatPrice(item.price)}</p>
-                        </div>
-
-                        <div class="quantity-controls">
-                            <button onclick="changeQuantity(${index}, -1)">-</button>
-
-                            <span>${item.quantity}</span>
-
-                            <button onclick="changeQuantity(${index}, 1)">+</button>
-                        </div>
-
-                        <div>
-                            <h3>${formatPrice(item.price * item.quantity)}</h3>
-
-                            <button class="remove-btn"
-                                onclick="removeItem(${index})">
-                                Remove
-                            </button>
-                        </div>
-
-                    </div>
-                `;
-            });
-
-            cartSummary.innerHTML = `
-                <h2>Total: ${formatPrice(getCartTotal())}</h2>
-
-                <button class="checkout-btn" onclick="checkout()">
-                    Proceed to Checkout
-                </button>
-            `;
-        }
-
-        function changeQuantity(index, change) {
-
-            let cart = getCart();
-
-            cart[index].quantity += change;
-
-            if (cart[index].quantity <= 0) {
-                cart.splice(index, 1);
-            }
-
-            saveCart(cart);
-            displayCart();
-        }
-
-        function removeItem(index) {
-
-            let cart = getCart();
-
+        if (cart[index].quantity <= 0) {
             cart.splice(index, 1);
-
-            saveCart(cart);
-            displayCart();
         }
 
-        function checkout() {
-
-            if (getCart().length === 0) {
-                alert("Your cart is empty!");
-                return;
-            }
-
-            alert("Checkout will be available after backend integration.");
-        }
-
+        saveCart(cart);
         displayCart();
-    </script>
+    }
+
+    function removeItem(index) {
+        const cart = getCart();
+        cart.splice(index, 1);
+        saveCart(cart);
+        displayCart();
+    }
+
+    function checkout() {
+        if (getCart().length === 0) {
+            alert("Your cart is empty!");
+            return;
+        }
+
+        if (hasPendingPrices()) {
+            alert("Some products have prices pending. Please confirm prices before checkout.");
+            return;
+        }
+
+        alert("Checkout will be available after backend integration.");
+    }
+
+    displayCart();
+</script>
 
 </body>
 </html>

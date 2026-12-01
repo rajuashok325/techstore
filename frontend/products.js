@@ -91,11 +91,40 @@ const products = [
     { id: 164, name: "Display Accessories", category: "Accessories", icon: "🖥️" }
 ];
 
+// PRODUCT IMAGES
+const productImages = {
+    "iPhone": "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=1200",
+    "Mac": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=1200",
+    "iPad": "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=1200",
+    "Apple Watch": "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=1200",
+    "AirPods": "https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?w=1200",
+    "Apple TV": "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=1200",
+    "Displays": "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=1200",
+    "HomePod": "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=1200",
+    "Apple Vision": "https://images.unsplash.com/photo-1622979135225-d2ba269cf1ac?w=1200",
+    "AirTag": "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=1200",
+    "Apple Home": "https://images.unsplash.com/photo-1558008258-3256797b43f3?w=1200",
+    "Beats": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1200",
+    "Accessories": "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=1200"
+};
+
+// HTML ELEMENTS
 const productGrid = document.getElementById("productGrid");
 const productSearch = document.getElementById("productSearch");
 const categoryFilter = document.getElementById("categoryFilter");
 const productCount = document.getElementById("productCount");
 
+// OPEN PRODUCT DETAILS
+function openProduct(product) {
+    localStorage.setItem(
+        "techstore_selected_product",
+        JSON.stringify(product)
+    );
+
+    window.location.href = `product.html?id=${product.id}`;
+}
+
+// DISPLAY PRODUCTS
 function displayProducts(items) {
     productGrid.innerHTML = "";
 
@@ -111,44 +140,77 @@ function displayProducts(items) {
         const card = document.createElement("article");
         card.className = "product-card";
 
+        // IMAGE
         const image = document.createElement("div");
         image.className = "product-image";
-        image.textContent = product.icon;
 
+        const img = document.createElement("img");
+
+        img.src = productImages[product.category] ||
+            productImages["Accessories"];
+
+        img.alt = product.name;
+        img.loading = "lazy";
+
+        img.onerror = function () {
+            image.innerHTML =
+                `<span class="product-fallback">${product.icon}</span>`;
+        };
+
+        image.appendChild(img);
+
+        // CATEGORY
         const category = document.createElement("p");
         category.className = "product-category";
         category.textContent = product.category;
 
+        // NAME
         const name = document.createElement("h3");
         name.textContent = product.name;
 
+        // PRICE
         const price = document.createElement("p");
         price.className = "product-price";
         price.textContent = "Price to be updated";
 
+        // STATUS
         const status = document.createElement("p");
         status.className = "product-status";
         status.textContent = "Availability to be confirmed";
 
+        // BUTTON
         const button = document.createElement("button");
+        button.type = "button";
         button.textContent = "View Product";
-        button.addEventListener("click", () => {
-            window.location.href =
-                `product.html?id=${product.id}&catalogue=apple`;
+
+        button.addEventListener("click", function () {
+            openProduct(product);
         });
 
-        card.append(image, category, name, price, status, button);
+        card.append(
+            image,
+            category,
+            name,
+            price,
+            status,
+            button
+        );
+
         productGrid.appendChild(card);
     });
 }
 
+// SEARCH AND CATEGORY FILTER
 function filterProducts() {
-    const searchText = productSearch.value.toLowerCase().trim();
+    const searchText =
+        productSearch.value.toLowerCase().trim();
+
     const selectedCategory = categoryFilter.value;
 
     const filtered = products.filter(product => {
         const matchesSearch =
-            product.name.toLowerCase().includes(searchText);
+            product.name.toLowerCase().includes(searchText) ||
+            product.category.toLowerCase().includes(searchText);
 
         const matchesCategory =
             selectedCategory === "all" ||
@@ -160,7 +222,11 @@ function filterProducts() {
     displayProducts(filtered);
 }
 
+// EVENT LISTENERS
 productSearch.addEventListener("input", filterProducts);
 categoryFilter.addEventListener("change", filterProducts);
 
+// INITIAL DISPLAY
 displayProducts(products);
+
+console.log("TechStore: 64 products loaded successfully");
