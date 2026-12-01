@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Products | TechStore</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/products.css">
+</head>
+<body>
+
+<header class="site-header">
+    <nav class="navbar">
+        <a href="index.html" class="logo">TechStore.</a>
+
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="products.html">Products</a>
+            <a href="login.html">Login</a>
+            <a href="register.html">Register</a>
+            <a href="cart.html">Cart</a>
+        </div>
+    </nav>
+</header>
+
+<main class="catalogue-container">
+
+    <section class="catalogue-hero">
+        <p class="eyebrow">DISCOVER THE APPLE COLLECTION</p>
+        <h1>Innovation in Every Product.</h1>
+        <p>Explore Apple devices, accessories and more.</p>
+    </section>
+
+    <section class="catalogue-tools">
+        <input
+            type="search"
+            id="productSearch"
+            placeholder="Search Apple products..."
+        >
+
+        <select id="categoryFilter">
+            <option value="all">All Categories</option>
+            <option value="iPhone">iPhone</option>
+            <option value="Mac">Mac</option>
+            <option value="iPad">iPad</option>
+            <option value="Apple Watch">Apple Watch</option>
+            <option value="AirPods">AirPods</option>
+            <option value="Apple TV">Apple TV</option>
+            <option value="Apple Vision">Apple Vision</option>
+            <option value="AirTag">AirTag</option>
+            <option value="HomePod">HomePod</option>
+            <option value="Displays">Displays</option>
+            <option value="Apple Home">Apple Home</option>
+            <option value="Beats">Beats</option>
+            <option value="Accessories">Accessories</option>
+        </select>
+    </section>
+
+    <div class="catalogue-heading">
+        <h2>All Products</h2>
+        <p id="productCount">Loading products...</p>
+    </div>
+
+    <section id="productGrid" class="product-grid">
+        <p>Loading catalogue...</p>
+    </section>
+
+</main>
+
+<footer class="site-footer">
+    <p>© 2026 TechStore. All rights reserved.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script src="../js/products.js"></script>
+
+</body>
+</html>
