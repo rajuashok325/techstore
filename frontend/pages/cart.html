@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart | TechStore</title>
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        .cart-container {
+            max-width: 1000px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .cart-container h1 {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            background: #f5f5f7;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .cart-item h3 {
+            margin-bottom: 8px;
+        }
+
+        .cart-item p {
+            color: #666;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .quantity-controls button {
+            padding: 7px 13px;
+        }
+
+        .remove-btn {
+            background: #dc3545;
+        }
+
+        .cart-summary {
+            background: #f5f5f7;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 25px;
+            text-align: right;
+        }
+
+        .cart-summary h2 {
+            margin-bottom: 20px;
+        }
+
+        .checkout-btn {
+            background: #0071e3;
+            color: white;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 50px 10px;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            .cart-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <header class="navbar">
+        <div class="logo">TechStore<span>.</span></div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="index.html#products">Products</a>
+            <a href="login.html">Login</a>
+        </nav>
+    </header>
+
+    <!-- Cart Section -->
+    <section class="cart-container">
+
+        <h1>Shopping Cart</h1>
+
+        <div id="cartItems"></div>
+
+        <div class="cart-summary" id="cartSummary">
+            <h2>Total: ₹0</h2>
+
+            <button class="checkout-btn" onclick="checkout()">
+                Proceed to Checkout
+            </button>
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <h3>TechStore.</h3>
+        <p>Technology that moves you forward.</p>
+        <p>© 2026 TechStore. All rights reserved.</p>
+    </footer>
+
+    <script src="../js/app.js"></script>
+
+    <script>
+        function displayCart() {
+
+            const cart = getCart();
+            const cartItems = document.getElementById("cartItems");
+            const cartSummary = document.getElementById("cartSummary");
+
+            cartItems.innerHTML = "";
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div class="empty-cart">
+                        <h2>Your cart is empty</h2>
+                        <p>Add some products to continue shopping.</p>
+                        <br>
+                        <a href="index.html">Continue Shopping</a>
+                    </div>
+                `;
+
+                cartSummary.style.display = "none";
+                return;
+            }
+
+            cartSummary.style.display = "block";
+
+            cart.forEach((item, index) => {
+
+                cartItems.innerHTML += `
+                    <div class="cart-item">
+
+                        <div>
+                            <h3>${item.name}</h3>
+                            <p>${formatPrice(item.price)}</p>
+                        </div>
+
+                        <div class="quantity-controls">
+                            <button onclick="changeQuantity(${index}, -1)">-</button>
+
+                            <span>${item.quantity}</span>
+
+                            <button onclick="changeQuantity(${index}, 1)">+</button>
+                        </div>
+
+                        <div>
+                            <h3>${formatPrice(item.price * item.quantity)}</h3>
+
+                            <button class="remove-btn"
+                                onclick="removeItem(${index})">
+                                Remove
+                            </button>
+                        </div>
+
+                    </div>
+                `;
+            });
+
+            cartSummary.innerHTML = `
+                <h2>Total: ${formatPrice(getCartTotal())}</h2>
+
+                <button class="checkout-btn" onclick="checkout()">
+                    Proceed to Checkout
+                </button>
+            `;
+        }
+
+        function changeQuantity(index, change) {
+
+            let cart = getCart();
+
+            cart[index].quantity += change;
+
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+            }
+
+            saveCart(cart);
+            displayCart();
+        }
+
+        function removeItem(index) {
+
+            let cart = getCart();
+
+            cart.splice(index, 1);
+
+            saveCart(cart);
+            displayCart();
+        }
+
+        function checkout() {
+
+            if (getCart().length === 0) {
+                alert("Your cart is empty!");
+                return;
+            }
+
+            alert("Checkout will be available after backend integration.");
+        }
+
+        displayCart();
+    </script>
+
+</body>
+</html>

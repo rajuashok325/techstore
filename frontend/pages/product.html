@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details | TechStore</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .product-details {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 60px;
+            padding: 80px 10%;
+            min-height: 550px;
+        }
+
+        .product-preview {
+            font-size: 150px;
+            background: #f5f5f7;
+            padding: 70px;
+            border-radius: 20px;
+        }
+
+        .product-info {
+            max-width: 450px;
+        }
+
+        .product-info h1 {
+            font-size: 38px;
+            margin-bottom: 15px;
+        }
+
+        .product-info p {
+            color: #666;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .product-info h2 {
+            margin-bottom: 25px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #0071e3;
+            text-decoration: none;
+        }
+
+        @media (max-width: 768px) {
+            .product-details {
+                flex-direction: column;
+                padding: 40px 5%;
+                gap: 30px;
+                text-align: center;
+            }
+
+            .product-preview {
+                font-size: 90px;
+                padding: 40px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <header class="navbar">
+        <div class="logo">TechStore<span>.</span></div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="index.html#products">Products</a>
+            <a href="login.html">Login</a>
+            <a href="cart.html">Cart</a>
+        </nav>
+    </header>
+
+    <!-- Product Details -->
+    <section class="product-details">
+
+        <div class="product-preview" id="productImage">
+            📱
+        </div>
+
+        <div class="product-info">
+
+            <p>TECHSTORE COLLECTION</p>
+
+            <h1 id="productName">TechPhone Pro</h1>
+
+            <p id="productDescription">
+                Experience powerful performance, premium design
+                and advanced technology with TechPhone Pro.
+            </p>
+
+            <h2 id="productPrice">₹79,999</h2>
+
+            <button onclick="addCurrentProductToCart()">
+                Add to Cart
+            </button>
+
+            <br>
+
+            <a href="index.html" class="back-link">
+                ← Back to Products
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <h3>TechStore.</h3>
+        <p>Technology that moves you forward.</p>
+        <p>© 2026 TechStore. All rights reserved.</p>
+    </footer>
+
+    <script src="../js/app.js"></script>
+
+    <script>
+        const products = {
+            1: {
+                name: "TechPhone Pro",
+                price: 79999,
+                image: "📱",
+                description: "Experience powerful performance, premium design and advanced smartphone technology."
+            },
+
+            2: {
+                name: "TechBook Pro",
+                price: 129999,
+                image: "💻",
+                description: "A powerful laptop designed for productivity, creativity and everyday performance."
+            },
+
+            3: {
+                name: "TechBuds",
+                price: 9999,
+                image: "🎧",
+                description: "Enjoy immersive audio, wireless freedom and premium sound quality."
+            }
+        };
+
+        const params = new URLSearchParams(window.location.search);
+        const productId = params.get("id");
+        const product = products[productId];
+
+        if (product) {
+            document.getElementById("productName").textContent = product.name;
+            document.getElementById("productPrice").textContent =
+                formatPrice(product.price);
+            document.getElementById("productImage").textContent = product.image;
+            document.getElementById("productDescription").textContent =
+                product.description;
+        } else {
+            document.getElementById("productName").textContent =
+                "Product Not Found";
+            document.getElementById("productDescription").textContent =
+                "The requested product is unavailable.";
+        }
+
+        function addCurrentProductToCart() {
+            if (!product) {
+                alert("Product not found!");
+                return;
+            }
+
+            addToCart(
+                Number(productId),
+                product.name,
+                product.price
+            );
+        }
+    </script>
+
+</body>
+</html>

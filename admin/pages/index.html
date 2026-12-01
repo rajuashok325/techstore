@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechStore Admin Dashboard</title>
+    <link rel="stylesheet" href="../css/admin.css">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <h2>TechStore<span>.</span></h2>
+        <p class="admin-label">ADMIN PANEL</p>
+
+        <nav>
+            <a href="index.html" class="active">Dashboard</a>
+            <a href="products.html">Products</a>
+            <a href="users.html">Users</a>
+            <a href="orders.html">Orders</a>
+            <a href="login.html">Logout</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <h1>Dashboard</h1>
+            <p>Welcome, Admin</p>
+        </header>
+
+        <section class="welcome">
+            <h2>Welcome to TechStore Admin</h2>
+            <p>Manage your e-commerce business from one place.</p>
+        </section>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <h3>Total Products</h3>
+                <h1 id="totalProducts">0</h1>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Users</h3>
+                <h1 id="totalUsers">0</h1>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Orders</h3>
+                <h1 id="totalOrders">0</h1>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Sales</h3>
+                <h1 id="totalSales">₹0</h1>
+            </div>
+
+        </section>
+
+        <section class="recent-orders">
+            <h2>Recent Orders</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="ordersTable">
+                    <tr>
+                        <td colspan="4">No orders available</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+    <script src="../js/admin.js"></script>
+
+</body>
+</html>
