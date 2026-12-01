@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>TechStore | Premium Technology</title>
 
     <link rel="stylesheet" href="../css/style.css">
@@ -11,124 +12,143 @@
 
 <body>
 
-    <!-- Navigation Bar -->
-    <header class="navbar">
-        <div class="logo">TechStore<span>.</span></div>
+    <!-- NAVIGATION -->
+    <header class="site-header">
+        <nav class="navbar">
 
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="#products">Products</a>
-            <a href="login.html">Login</a>
-            <a href="register.html">Register</a>
-            <a href="cart.html">Cart</a>
+            <a href="index.html" class="logo">TechStore.</a>
+
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="products.html">Products</a>
+                <a href="login.html">Login</a>
+                <a href="register.html">Register</a>
+                <a href="cart.html">Cart</a>
+            </div>
+
         </nav>
     </header>
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <p class="tagline">THE FUTURE OF TECHNOLOGY</p>
+    <!-- HERO SECTION -->
+    <main>
 
-        <h1>Innovation in<br>Every Detail.</h1>
+        <section class="hero">
+            <div class="hero-content">
 
-        <p>
-            Discover premium technology designed
-            to make your everyday life better.
-        </p>
+                <p class="eyebrow">THE FUTURE OF TECHNOLOGY</p>
 
-        <a href="#products" class="shop-btn">
-            Explore Products
-        </a>
-    </section>
+                <h1>
+                    Innovation in<br>
+                    Every Detail.
+                </h1>
 
-    <!-- Products Section -->
-    <section class="products" id="products">
+                <p>
+                    Discover premium technology designed to
+                    transform your everyday experience.
+                </p>
 
-        <h2>Our Products</h2>
+                <a href="products.html" class="btn">
+                    Explore Products
+                </a>
 
-        <p class="subtitle">
-            Explore our latest technology collection
-        </p>
+            </div>
+        </section>
 
-        <div class="product-grid">
+        <!-- FEATURED PRODUCTS -->
+        <section class="featured-section" id="products">
 
-            <!-- Product 1 -->
-            <div class="product-card">
-                <div class="product-image">📱</div>
+            <div class="section-heading">
+                <p class="eyebrow">OUR COLLECTION</p>
+                <h2>Designed to Inspire.</h2>
+                <p>Explore technology that makes a difference.</p>
+            </div>
 
-                <h3>TechPhone Pro</h3>
+            <div class="featured-grid">
 
-                <p>Premium smartphone experience</p>
+                <article class="featured-card">
+                    <div class="featured-image">📱</div>
+                    <h3>iPhone</h3>
+                    <p>Powerful performance. Beautiful design.</p>
+                    <a href="products.html">Explore iPhone →</a>
+                </article>
 
-                <h4>₹79,999</h4>
+                <article class="featured-card">
+                    <div class="featured-image">💻</div>
+                    <h3>Mac</h3>
+                    <p>Performance for everything you do.</p>
+                    <a href="products.html">Explore Mac →</a>
+                </article>
 
-                <a href="product.html?id=1" class="product-btn">
-                    View Product
+                <article class="featured-card">
+                    <div class="featured-image">⌚</div>
+                    <h3>Apple Watch</h3>
+                    <p>Your health and fitness companion.</p>
+                    <a href="products.html">Explore Watch →</a>
+                </article>
+
+                <article class="featured-card">
+                    <div class="featured-image">🎧</div>
+                    <h3>AirPods</h3>
+                    <p>Experience exceptional sound.</p>
+                    <a href="products.html">Explore Audio →</a>
+                </article>
+
+            </div>
+
+            <div class="all-products">
+                <a href="products.html" class="btn">
+                    View All Products
                 </a>
             </div>
 
-            <!-- Product 2 -->
-            <div class="product-card">
-                <div class="product-image">💻</div>
+        </section>
 
-                <h3>TechBook Pro</h3>
+        <!-- PROMOTION SECTION -->
+        <section class="promo-section">
 
-                <p>Powerful performance laptop</p>
+            <p class="eyebrow">TECHSTORE COLLECTION</p>
 
-                <h4>₹1,29,999</h4>
+            <h2>Technology. Simplified.</h2>
 
-                <a href="product.html?id=2" class="product-btn">
-                    View Product
-                </a>
+            <p>
+                Find your next favourite device from our
+                growing technology collection.
+            </p>
+
+            <a href="products.html" class="btn">
+                Shop Now
+            </a>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+
+        <div class="footer-content">
+            <h2>TechStore.</h2>
+
+            <p>
+                Discover innovation. Experience technology.
+            </p>
+
+            <div class="footer-links">
+                <a href="index.html">Home</a>
+                <a href="products.html">Products</a>
+                <a href="login.html">Login</a>
+                <a href="cart.html">Cart</a>
             </div>
 
-            <!-- Product 3 -->
-            <div class="product-card">
-                <div class="product-image">🎧</div>
-
-                <h3>TechBuds</h3>
-
-                <p>Immersive wireless audio</p>
-
-                <h4>₹9,999</h4>
-
-                <a href="product.html?id=3" class="product-btn">
-                    View Product
-                </a>
-            </div>
-
-        </div>
-    </section>
-
-    <!-- Features Section -->
-    <section class="features">
-
-        <div>
-            <h3>🚚 Free Delivery</h3>
-            <p>Free shipping on eligible orders</p>
+            <p class="copyright">
+                © 2026 TechStore. All rights reserved.
+            </p>
         </div>
 
-        <div>
-            <h3>🔒 Secure Payment</h3>
-            <p>Safe and secure checkout</p>
-        </div>
-
-        <div>
-            <h3>⭐ Premium Quality</h3>
-            <p>Quality products you can trust</p>
-        </div>
-
-    </section>
-
-    <!-- Footer -->
-    <footer>
-        <h3>TechStore.</h3>
-
-        <p>Technology that moves you forward.</p>
-
-        <p>© 2026 TechStore. All rights reserved.</p>
     </footer>
 
     <script src="../js/app.js"></script>
 
 </body>
 </html>
+
