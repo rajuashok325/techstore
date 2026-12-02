@@ -1,118 +1,151 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Explore Apple products and technical specifications at TechStore.">
     <title>Product Details | TechStore</title>
+
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/product-details.css">
 </head>
+
 <body>
 
-<header class="site-header">
-    <nav class="navbar">
-        <a href="index.html" class="logo">TechStore.</a>
-        <div class="nav-links">
+    <header class="site-header">
+        <div class="header-container">
+            <a href="index.html" class="logo">TechStore</a>
+
+            <nav class="main-nav">
+                <a href="index.html">Home</a>
+                <a href="products.html">Products</a>
+                <a href="cart.html">Cart</a>
+                <a href="login.html">Sign In</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="product-details-page">
+
+        <nav class="product-breadcrumb" aria-label="Breadcrumb">
             <a href="index.html">Home</a>
+            <span>/</span>
             <a href="products.html">Products</a>
-            <a href="login.html">Login</a>
-            <a href="register.html">Register</a>
-            <a href="cart.html">Cart</a>
-        </div>
-    </nav>
-</header>
+            <span>/</span>
+            <span id="breadcrumbProductName">Product Details</span>
+        </nav>
 
-<main class="product-page" id="productPage">
-    <div class="breadcrumb">
-        <a href="products.html">Products</a>
-        <span>/</span>
-        <span id="breadcrumbName">Product</span>
-    </div>
+        <section class="product-overview">
 
-    <section class="product-overview">
-        <div class="gallery-column">
-            <div class="main-gallery">
-                <img id="mainProductImage" src="" alt="Apple product">
-            </div>
-            <div class="thumbnail-gallery" id="thumbnailGallery"></div>
-            <p class="image-note">Official Apple product imagery. Image shown in Burgundy finish.</p>
-        </div>
-
-        <div class="product-information">
-            <p class="product-eyebrow" id="productCategory">iPhone</p>
-            <h1 id="productName">iPhone 18 Pro</h1>
-            <p class="product-tagline">Pro further.</p>
-            <p class="product-description" id="productDescription">
-                Designed for performance, creativity and everyday use.
-            </p>
-
-            <div class="price-area">
-                <span class="price-label">Price</span>
-                <strong id="productPrice">Price to be updated</strong>
-                <small>Final price and availability will be confirmed.</small>
-            </div>
-
-            <div class="configuration">
-                <h2>Choose your finish</h2>
-                <div class="colour-options" id="colourOptions"></div>
-                <p class="selected-option" id="selectedColour"></p>
-
-                <h2>Choose your storage</h2>
-                <div class="storage-options" id="storageOptions"></div>
-                <p class="selected-option" id="selectedStorage"></p>
-            </div>
-
-            <div class="quantity-row">
-                <span>Quantity</span>
-                <div class="quantity-controls">
-                    <button type="button" id="decreaseQty" aria-label="Decrease quantity">−</button>
-                    <span id="quantityValue">1</span>
-                    <button type="button" id="increaseQty" aria-label="Increase quantity">+</button>
+            <div class="product-gallery">
+                <div class="main-image-container">
+                    <img
+                        id="mainProductImage"
+                        src=""
+                        alt="Apple product"
+                    >
                 </div>
+
+                <div
+                    id="thumbnailGallery"
+                    class="thumbnail-gallery"
+                ></div>
             </div>
 
-            <button type="button" class="add-cart-button" id="addCartButton">
-                Add to Cart
-            </button>
-            <p id="cartMessage" class="cart-message" aria-live="polite"></p>
+            <div class="product-information">
 
-            <div class="purchase-note">
-                <p>Free delivery information will be shown when available.</p>
-                <p>Product details are based on Apple's published technical specifications.</p>
+                <p id="productCategory" class="product-category"></p>
+
+                <h1 id="productName">Loading product...</h1>
+
+                <p id="productDescription"></p>
+
+                <h2 id="productPrice"></h2>
+
+                <div class="variant-section">
+                    <h3>Colour</h3>
+                    <div id="colourOptions" class="variant-options"></div>
+                    <p id="selectedColour"></p>
+                </div>
+
+                <div class="variant-section">
+                    <h3>Storage</h3>
+                    <div id="storageOptions" class="variant-options"></div>
+                    <p id="selectedStorage"></p>
+                </div>
+
+                <div class="quantity-section">
+                    <h3>Quantity</h3>
+
+                    <button id="decreaseQuantity" type="button">−</button>
+
+                    <span id="productQuantity">1</span>
+
+                    <button id="increaseQuantity" type="button">+</button>
+                </div>
+
+                <button
+                    id="addCartButton"
+                    class="add-to-cart-button"
+                    type="button"
+                >
+                    Add to Bag
+                </button>
+
+                <p id="productMessage" role="status"></p>
+
             </div>
-        </div>
-    </section>
 
-    <section class="specifications-section">
-        <div class="specifications-heading">
-            <p class="product-eyebrow">TECHNICAL SPECIFICATIONS</p>
-            <h2 id="specificationTitle">iPhone 18 Pro specifications</h2>
-            <p>Detailed technical information for this exact model.</p>
-        </div>
-        <div id="specificationsContainer" class="specifications-container"></div>
-    </section>
+        </section>
 
-    <section class="box-contents">
-        <h2>What's in the Box</h2>
-        <ul id="boxContents"></ul>
-    </section>
+        <section class="specifications-section">
 
-    <section class="source-information">
-        <p>Specifications are reproduced from Apple's published technical information.</p>
-        <a id="officialSource" href="https://www.apple.com/in/iphone-18-pro/specs/"
-           target="_blank" rel="noopener noreferrer">
-            View official Apple technical specifications ↗
-        </a>
-    </section>
-</main>
+            <div class="specifications-heading">
+                <p>TECHNICAL DETAILS</p>
+                <h2 id="specificationTitle">Product Specifications</h2>
+                <p>
+                    Explore the technical details and features of this product.
+                </p>
+            </div>
 
-<footer>
-    <h3>TechStore.</h3>
-    <p>Technology that moves you forward.</p>
-    <p>© 2026 TechStore. All rights reserved.</p>
-</footer>
+            <div
+                id="specificationsContainer"
+                class="specifications-container"
+            >
+                <p>Loading specifications...</p>
+            </div>
 
-<script src="../js/app.js"></script>
-<script src="../js/product-details.js"></script>
+        </section>
+
+        <section class="box-contents-section">
+            <h2>What's in the Box</h2>
+            <div id="boxContents"></div>
+        </section>
+
+        <section class="official-source-section">
+            <p>For official technical information:</p>
+            <a
+                id="officialSource"
+                href="https://www.apple.com/in/"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                Visit Apple Official Website
+            </a>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 TechStore. All rights reserved.</p>
+    </footer>
+
+    <!-- JavaScript files -->
+    <script src="../js/app.js"></script>
+    <script src="../js/products.js"></script>
+    <script src="../js/product-specifications.js"></script>
+    <script src="../js/product-details.js"></script>
+
 </body>
 </html>

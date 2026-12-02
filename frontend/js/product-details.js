@@ -1,399 +1,254 @@
-(() => {
-    "use strict";
 
-    const appleIphone18Pro = {
-        id: 115,
-        name: "iPhone 18 Pro",
-        category: "iPhone",
-        description:
-            "iPhone 18 Pro features an A20 Pro chip, a 48MP Pro Fusion camera system and a Super Retina XDR display.",
-        price: null,
-        source: "https://www.apple.com/in/iphone-18-pro/specs/",
-
-        colours: [
-            { name: "Black", value: "#292929" },
-            { name: "Silver", value: "#d9d9d9" },
-            { name: "Glacier", value: "#9eabb8" },
-            { name: "Burgundy", value: "#54202b" }
-        ],
-
-        storage: ["256GB", "512GB", "1TB", "2TB"],
-
-        images: [
-            {
-                src: "https://www.apple.com/v/iphone-18-pro/e/images/overview/product-viewer/3d_viewer__hgotqf9hvvee_large.jpg",
-                alt: "iPhone 18 Pro front and back product view"
-            },
-            {
-                src: "https://www.apple.com/v/iphone-18-pro/e/images/overview/pro-camera/system/hero__elo7tt0mnqy6_large.jpg",
-                alt: "iPhone 18 Pro camera system detail"
-            },
-            {
-                src: "https://www.apple.com/v/iphone-18-pro/e/images/overview/highlights/colors_startframe__dswlwmy4piuu_large.jpg",
-                alt: "iPhone 18 Pro available finishes"
-            }
-        ],
-
-        specifications: [
-            {
-                group: "Finish and Design",
-                items: [
-                    ["Available finishes", "Black, Silver, Glacier, Burgundy"],
-                    ["Enclosure", "Aluminium unibody design"],
-                    ["Front", "Ceramic Shield 2"],
-                    ["Back", "Ceramic Shield"]
-                ]
-            },
-            {
-                group: "Capacity",
-                items: [
-                    ["Storage options", "256GB, 512GB, 1TB, 2TB"]
-                ]
-            },
-            {
-                group: "Size and Weight",
-                items: [
-                    ["Height", "150.0 mm"],
-                    ["Width", "71.9 mm"],
-                    ["Depth", "8.75 mm"],
-                    ["Weight", "211 g"]
-                ]
-            },
-            {
-                group: "Display",
-                items: [
-                    ["Display technology", "Super Retina XDR OLED"],
-                    ["Screen size", "6.3-inch diagonal"],
-                    ["Resolution", "2622 × 1206 pixels at 460 ppi"],
-                    ["Dynamic Island", "Yes"],
-                    ["Always-On display", "Yes"],
-                    ["ProMotion", "Adaptive refresh rates up to 120Hz"],
-                    ["HDR", "HDR display"],
-                    ["True Tone", "Yes"],
-                    ["Wide colour", "P3"],
-                    ["Typical contrast ratio", "2,000,000:1"],
-                    ["Typical maximum brightness", "1,000 nits"],
-                    ["HDR peak brightness", "1,600 nits"],
-                    ["Outdoor peak brightness", "3,000 nits"],
-                    ["Minimum brightness", "1 nit"],
-                    ["Other display features", "Haptic Touch, anti-reflective coating, fingerprint-resistant oleophobic coating"]
-                ]
-            },
-            {
-                group: "Chip",
-                items: [
-                    ["Processor", "Apple A20 Pro chip"],
-                    ["CPU", "6-core CPU: 2 super cores and 4 efficiency cores"],
-                    ["GPU", "7-core GPU with Neural Accelerators"],
-                    ["Neural Engine", "Dual 16-core Neural Engine"],
-                    ["Graphics", "Hardware-accelerated ray tracing"]
-                ]
-            },
-            {
-                group: "Rear Camera",
-                items: [
-                    ["Camera system", "48MP Pro Fusion camera system"],
-                    ["Main camera", "48MP Fusion Main, variable aperture: ƒ/1.48, ƒ/1.8, ƒ/2.8 and ƒ/4.0"],
-                    ["Main camera focal length", "24 mm"],
-                    ["Main camera stabilisation", "Second-generation sensor-shift optical image stabilisation"],
-                    ["Ultra Wide camera", "48MP Fusion Ultra Wide, ƒ/2.2 aperture, 120° field of view"],
-                    ["Ultra Wide focal length", "13 mm"],
-                    ["Telephoto camera", "48MP Fusion Telephoto, 100 mm (4x), ƒ/2.8"],
-                    ["Optical-quality zoom", "2x optical zoom out; 4x optical zoom in; up to 8x optical-quality zoom"],
-                    ["Digital zoom", "Up to 40x"],
-                    ["Macro photography", "48MP macro photography"],
-                    ["Photo formats", "HEIF, JPEG and DNG"],
-                    ["Additional features", "Night mode, Smart HDR 5, Deep Fusion, Photographic Styles 3, ProRAW, Portrait Lighting and Panorama up to 63MP"]
-                ]
-            },
-            {
-                group: "Video Recording",
-                items: [
-                    ["4K Dolby Vision", "24, 25, 30, 60, 100 fps; up to 120 fps with Fusion Main"],
-                    ["1080p Dolby Vision", "25, 30, 60 and 120 fps"],
-                    ["Cinematic mode", "Up to 4K Dolby Vision at 60 fps"],
-                    ["Action mode", "Up to 2.8K Dolby Vision at 60 fps"],
-                    ["Spatial video", "1080p at 30 fps"],
-                    ["ProRes", "Up to 4K at 120 fps with external recording"],
-                    ["Video formats", "HEVC, H.264, ProRes and ProRes RAW"],
-                    ["Audio recording", "Spatial Audio and stereo recording; four studio-quality microphones"]
-                ]
-            },
-            {
-                group: "Front Camera",
-                items: [
-                    ["Camera", "18MP Center Stage camera"],
-                    ["Aperture", "ƒ/1.9"],
-                    ["Autofocus", "Autofocus with Focus Pixels"],
-                    ["Video", "4K Dolby Vision recording at 24, 25, 30 and 60 fps"],
-                    ["Features", "Retina Flash, Centre Stage, Night mode, Photonic Engine and Deep Fusion"]
-                ]
-            },
-            {
-                group: "Battery and Charging",
-                items: [
-                    ["Typical use", "Up to 23 hours"],
-                    ["Video playback", "Up to 34 hours"],
-                    ["Streamed video playback", "Up to 31 hours"],
-                    ["Wired fast charging", "Up to 50% in around 15 minutes with a 60W-capable adapter or higher and compatible USB-C cable"],
-                    ["MagSafe charging", "Up to 25W"],
-                    ["Qi2 wireless charging", "Up to 25W"],
-                    ["Battery type", "Built-in rechargeable lithium-ion battery"]
-                ]
-            },
-            {
-                group: "Cellular and Wireless",
-                items: [
-                    ["Cellular", "5G (sub-6 GHz) with 4x4 MIMO"],
-                    ["Wi-Fi", "Wi-Fi 7 (802.11be) with 2x2 MIMO"],
-                    ["Bluetooth", "Bluetooth 6"],
-                    ["Wireless chip", "Apple N1 wireless networking chip"],
-                    ["Ultra Wideband", "Apple second-generation Ultra Wideband chip"],
-                    ["Other connectivity", "NFC with reader mode, Thread networking technology"],
-                    ["Cellular modem", "Apple C2 cellular modem"]
-                ]
-            },
-            {
-                group: "Ports and Buttons",
-                items: [
-                    ["Connector", "USB-C"],
-                    ["USB data transfer", "USB 3, up to 10 Gbps"],
-                    ["Display output", "DisplayPort"],
-                    ["Controls", "Action button, Camera Control, volume buttons and Side button"]
-                ]
-            },
-            {
-                group: "Sensors and Durability",
-                items: [
-                    ["Authentication", "Face ID"],
-                    ["Sensors", "LiDAR Scanner, barometer, high-dynamic-range gyro, high-g accelerometer, proximity sensor and dual ambient light sensors"],
-                    ["Water and dust resistance", "IP68 under IEC standard 60529; maximum depth of 6 metres up to 30 minutes"]
-                ]
-            },
-            {
-                group: "SIM and Operating System",
-                items: [
-                    ["SIM", "Dual SIM (nano-SIM and eSIM); dual eSIM support"],
-                    ["Operating system", "iOS 27"]
-                ]
-            }
-        ],
-
-        boxContents: [
-            "iPhone 18 Pro",
-            "USB-C Charge Cable (1 m)"
-        ]
-    };
+document.addEventListener("DOMContentLoaded", () => {
+    const specifications =
+        window.TECHSTORE_PRODUCT_SPECIFICATIONS || {};
 
     const params = new URLSearchParams(window.location.search);
     const productId = Number(params.get("id"));
 
-    const productPage = document.getElementById("productPage");
+    const products = window.products || [];
 
-    if (productId !== appleIphone18Pro.id) {
-        productPage.innerHTML = `
-            <div class="not-found">
-                <h1>Product details not available yet</h1>
-                <p>This product's verified specifications are not available in this detail page yet.</p>
-                <a href="products.html">Back to Products</a>
-            </div>
-        `;
+    const product = products.find(
+        item => Number(item.id) === productId
+    );
+
+    const elements = {
+        name: document.getElementById("productName"),
+        category: document.getElementById("productCategory"),
+        description: document.getElementById("productDescription"),
+        price: document.getElementById("productPrice"),
+        image: document.getElementById("mainProductImage"),
+        thumbnails: document.getElementById("thumbnailGallery"),
+        colourOptions: document.getElementById("colourOptions"),
+        selectedColour: document.getElementById("selectedColour"),
+        storageOptions: document.getElementById("storageOptions"),
+        selectedStorage: document.getElementById("selectedStorage"),
+        quantity: document.getElementById("productQuantity"),
+        decrease: document.getElementById("decreaseQuantity"),
+        increase: document.getElementById("increaseQuantity"),
+        addCart: document.getElementById("addCartButton"),
+        message: document.getElementById("productMessage"),
+        specTitle: document.getElementById("specificationTitle"),
+        specContainer: document.getElementById("specificationsContainer"),
+        boxContents: document.getElementById("boxContents"),
+        source: document.getElementById("officialSource"),
+        breadcrumb: document.getElementById("breadcrumbProductName")
+    };
+
+    if (!product) {
+        elements.name.textContent = "Product not found";
+        elements.description.textContent =
+            "This product could not be found in our catalogue.";
+        elements.specContainer.textContent =
+            "Specifications are unavailable.";
+        elements.addCart.disabled = true;
         return;
     }
 
+    const details = specifications[product.name];
 
+    elements.name.textContent = product.name;
+    elements.category.textContent = product.category || "Apple Product";
+    elements.description.textContent =
+        product.description || "Explore this Apple product.";
+    elements.breadcrumb.textContent = product.name;
+
+    const price = Number(product.price);
+
+    elements.price.textContent =
+        Number.isFinite(price) && price > 0
+            ? new Intl.NumberFormat("en-IN", {
+                style: "currency",
+                currency: "INR",
+                maximumFractionDigits: 0
+            }).format(price)
+            : "Price to be announced";
+
+    let selectedColour = "";
+    let selectedStorage = "";
     let quantity = 1;
-    let selectedColour = "Burgundy";
-    let selectedStorage = "256GB";
 
-    const mainImage = document.getElementById("mainProductImage");
-    const thumbnailGallery = document.getElementById("thumbnailGallery");
-    const colourOptions = document.getElementById("colourOptions");
-    const storageOptions = document.getElementById("storageOptions");
-    const cartMessage = document.getElementById("cartMessage");
+    function renderOptions(container, values, onSelect) {
+        container.replaceChildren();
 
-    document.title = `${appleIphone18Pro.name} | TechStore`;
-    document.getElementById("breadcrumbName").textContent = appleIphone18Pro.name;
-    document.getElementById("productName").textContent = appleIphone18Pro.name;
-    document.getElementById("productCategory").textContent = appleIphone18Pro.category;
-    document.getElementById("productDescription").textContent = appleIphone18Pro.description;
-    document.getElementById("productPrice").textContent = "Price to be updated";
-    document.getElementById("specificationTitle").textContent =
-        `${appleIphone18Pro.name} specifications`;
-    document.getElementById("officialSource").href = appleIphone18Pro.source;
-
-    function renderGallery() {
-        mainImage.src = appleIphone18Pro.images[0].src;
-        mainImage.alt = appleIphone18Pro.images[0].alt;
-
-        thumbnailGallery.innerHTML = "";
-
-        appleIphone18Pro.images.forEach((image, index) => {
+        (values || []).forEach(value => {
             const button = document.createElement("button");
             button.type = "button";
-            button.className = `gallery-thumbnail ${index === 0 ? "active" : ""}`;
-            button.setAttribute("aria-label", `Show product image ${index + 1}`);
-
-            const thumbnail = document.createElement("img");
-            thumbnail.src = image.src;
-            thumbnail.alt = image.alt;
-            thumbnail.loading = "lazy";
-
-            button.appendChild(thumbnail);
+            button.className = "variant-option";
+            button.textContent = value;
 
             button.addEventListener("click", () => {
-                mainImage.src = image.src;
-                mainImage.alt = image.alt;
+                onSelect(value);
 
-                thumbnailGallery.querySelectorAll(".gallery-thumbnail")
-                    .forEach(item => item.classList.remove("active"));
-
-                button.classList.add("active");
+                container.querySelectorAll("button").forEach(item => {
+                    item.classList.toggle(
+                        "active",
+                        item.textContent === value
+                    );
+                });
             });
 
-            thumbnailGallery.appendChild(button);
+            container.appendChild(button);
         });
     }
 
-    function renderColours() {
-        colourOptions.innerHTML = "";
+    const colourValues = details?.colours || [];
+    const storageValues = details?.storage || [];
 
-        appleIphone18Pro.colours.forEach(colour => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className =
-                `colour-option ${colour.name === selectedColour ? "active" : ""}`;
+    renderOptions(elements.colourOptions, colourValues, value => {
+        selectedColour = value;
+        elements.selectedColour.textContent = "Selected: " + value;
+    });
 
-            const dot = document.createElement("span");
-            dot.className = "colour-dot";
-            dot.style.backgroundColor = colour.value;
+    renderOptions(elements.storageOptions, storageValues, value => {
+        selectedStorage = value;
+        elements.selectedStorage.textContent = "Selected: " + value;
+    });
 
-            const label = document.createElement("span");
-            label.textContent = colour.name;
-
-            button.append(dot, label);
-
-            button.addEventListener("click", () => {
-                selectedColour = colour.name;
-                renderColours();
-                document.getElementById("selectedColour").textContent =
-                    `Selected finish: ${selectedColour}`;
-            });
-
-            colourOptions.appendChild(button);
-        });
-
-        document.getElementById("selectedColour").textContent =
-            `Selected finish: ${selectedColour}`;
+    if (colourValues.length) {
+        elements.colourOptions.querySelector("button")?.click();
+    } else {
+        elements.colourOptions.textContent = "Not specified";
     }
 
-    function renderStorage() {
-        storageOptions.innerHTML = "";
-
-        appleIphone18Pro.storage.forEach(storage => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className =
-                `storage-option ${storage === selectedStorage ? "active" : ""}`;
-            button.textContent = storage;
-
-            button.addEventListener("click", () => {
-                selectedStorage = storage;
-                renderStorage();
-                document.getElementById("selectedStorage").textContent =
-                    `Selected storage: ${selectedStorage}`;
-            });
-
-            storageOptions.appendChild(button);
-        });
-
-        document.getElementById("selectedStorage").textContent =
-            `Selected storage: ${selectedStorage}`;
+    if (storageValues.length) {
+        elements.storageOptions.querySelector("button")?.click();
+    } else {
+        elements.storageOptions.textContent = "Not specified";
     }
 
     function renderSpecifications() {
-        const container = document.getElementById("specificationsContainer");
-        container.innerHTML = "";
+        elements.specContainer.replaceChildren();
 
-        appleIphone18Pro.specifications.forEach(section => {
-            const group = document.createElement("section");
-            group.className = "spec-group";
+        if (!details?.sections?.length) {
+            const message = document.createElement("p");
+            message.textContent =
+                "Detailed specifications are not available yet.";
+            elements.specContainer.appendChild(message);
+            return;
+        }
+
+        details.sections.forEach(section => {
+            const article = document.createElement("article");
+            article.className = "specification-card";
 
             const heading = document.createElement("h3");
-            heading.textContent = section.group;
+            heading.textContent = section.title;
+            article.appendChild(heading);
 
-            const list = document.createElement("div");
-            list.className = "spec-list";
+            const list = document.createElement("dl");
+            list.className = "specification-list";
 
-            section.items.forEach(([name, value]) => {
-                const item = document.createElement("div");
-                item.className = "spec-item";
+            Object.entries(section.specs || {}).forEach(([label, value]) => {
+                const row = document.createElement("div");
+                row.className = "specification-row";
 
-                const specName = document.createElement("span");
-                specName.className = "spec-name";
-                specName.textContent = name;
+                const term = document.createElement("dt");
+                term.textContent = label;
 
-                const specValue = document.createElement("span");
-                specValue.className = "spec-value";
-                specValue.textContent = value;
+                const description = document.createElement("dd");
+                description.textContent = value;
 
-                item.append(specName, specValue);
-                list.appendChild(item);
+                row.append(term, description);
+                list.appendChild(row);
             });
 
-            group.append(heading, list);
-            container.appendChild(group);
+            article.appendChild(list);
+            elements.specContainer.appendChild(article);
         });
     }
 
-    function renderBoxContents() {
-        const list = document.getElementById("boxContents");
-        list.innerHTML = "";
+    renderSpecifications();
 
-        appleIphone18Pro.boxContents.forEach(item => {
+    const imageList = details?.images || [];
+
+    if (imageList.length) {
+        elements.image.src = imageList[0];
+        elements.image.alt = product.name;
+
+        imageList.forEach((url, index) => {
+            const thumbnail = document.createElement("button");
+            thumbnail.type = "button";
+            thumbnail.className = "product-thumbnail";
+
+            const image = document.createElement("img");
+            image.src = url;
+            image.alt = product.name + " view " + (index + 1);
+
+            thumbnail.appendChild(image);
+
+            thumbnail.addEventListener("click", () => {
+                elements.image.src = url;
+            });
+
+            elements.thumbnails.appendChild(thumbnail);
+        });
+    } else {
+        elements.image.alt = product.name + " image unavailable";
+        elements.image.removeAttribute("src");
+        elements.thumbnails.textContent =
+            "Official product images will be added after verification.";
+    }
+
+    elements.specTitle.textContent =
+        product.name + " Technical Specifications";
+
+    elements.boxContents.replaceChildren();
+
+    const boxItems = details?.boxContents || [];
+
+    if (boxItems.length) {
+        const list = document.createElement("ul");
+
+        boxItems.forEach(item => {
             const li = document.createElement("li");
             li.textContent = item;
             list.appendChild(li);
         });
+
+        elements.boxContents.appendChild(list);
+    } else {
+        elements.boxContents.textContent =
+            "Box contents not specified.";
     }
 
-    document.getElementById("decreaseQty").addEventListener("click", () => {
-        if (quantity > 1) {
-            quantity--;
-            document.getElementById("quantityValue").textContent = quantity;
-        }
+    if (details?.source) {
+        elements.source.href = details.source;
+    } else {
+        elements.source.href = "https://www.apple.com/in/";
+    }
+
+    elements.decrease.addEventListener("click", () => {
+        quantity = Math.max(1, quantity - 1);
+        elements.quantity.textContent = quantity;
     });
 
-    document.getElementById("increaseQty").addEventListener("click", () => {
-        if (quantity < 10) {
-            quantity++;
-            document.getElementById("quantityValue").textContent = quantity;
-        }
+    elements.increase.addEventListener("click", () => {
+        quantity += 1;
+        elements.quantity.textContent = quantity;
     });
 
-    document.getElementById("addCartButton").addEventListener("click", () => {
+    elements.addCart.addEventListener("click", () => {
         if (typeof addToCart !== "function") {
-            cartMessage.textContent = "Cart service is not loaded. Please refresh.";
+            elements.message.textContent =
+                "Cart service is currently unavailable.";
             return;
         }
 
-        const variant = `${selectedColour}, ${selectedStorage}`;
-        const cartName = `${appleIphone18Pro.name} (${variant})`;
+        const variant = [
+            selectedColour,
+            selectedStorage
+        ].filter(Boolean).join(" / ");
 
         addToCart(
-            appleIphone18Pro.id,
-            cartName,
-            appleIphone18Pro.price,
+            product.id,
+            product.name,
+            price,
             quantity,
             variant
         );
 
-        cartMessage.textContent = `${cartName} added to cart.`;
+        elements.message.textContent =
+            product.name + " added to your cart.";
     });
-
-    renderGallery();
-    renderColours();
-    renderStorage();
-    renderSpecifications();
-    renderBoxContents();
-})();
+});
