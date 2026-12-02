@@ -66,10 +66,6 @@ const products = [
     { id: 143, name: "Apple HomeView", category: "Apple Home", icon: "🏠" },
     { id: 144, name: "Apple HomeView Wall Mounted", category: "Apple Home", icon: "🏠" },
 
-    // BEATS
-    { id: 145, name: "Beats 360 Headphones", category: "Beats", icon: "🎧" },
-    { id: 146, name: "Beats Accessories and Cushions", category: "Beats", icon: "🎧" },
-
     // ACCESSORIES
     { id: 147, name: "USB-C Power Adapters", category: "Accessories", icon: "🔌" },
     { id: 148, name: "USB-C Cables", category: "Accessories", icon: "🔌" },
@@ -104,7 +100,6 @@ const productImages = {
     "Apple Vision": "https://images.unsplash.com/photo-1622979135225-d2ba269cf1ac?w=1200",
     "AirTag": "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=1200",
     "Apple Home": "https://images.unsplash.com/photo-1558008258-3256797b43f3?w=1200",
-    "Beats": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1200",
     "Accessories": "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=1200"
 };
 
@@ -229,4 +224,4 @@ categoryFilter.addEventListener("change", filterProducts);
 // INITIAL DISPLAY
 displayProducts(products);
 
-console.log("TechStore: 64 products loaded successfully");
+console.log(`TechStore: ${products.length} products loaded successfully`);

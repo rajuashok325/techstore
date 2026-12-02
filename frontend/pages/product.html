@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,134 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Product Details | TechStore</title>
     <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/products.css">
-
-    <style>
-        .product-detail-container {
-            max-width: 1200px;
-            margin: 50px auto;
-            padding: 20px;
-        }
-
-        .product-detail {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 55px;
-            align-items: center;
-        }
-
-        .product-gallery {
-            background: #f5f5f7;
-            border-radius: 24px;
-            min-height: 450px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            padding: 25px;
-        }
-
-        .product-gallery img {
-            width: 100%;
-            max-width: 450px;
-            height: 400px;
-            object-fit: contain;
-            transition: transform .3s ease;
-        }
-
-        .product-gallery.zoomed img {
-            transform: scale(1.25);
-        }
-
-        .product-info h1 {
-            font-size: 38px;
-            margin: 15px 0;
-        }
-
-        .product-category {
-            color: #777;
-            font-size: 14px;
-        }
-
-        .product-description {
-            color: #666;
-            line-height: 1.7;
-            margin: 20px 0;
-        }
-
-        .product-price {
-            font-size: 27px;
-            font-weight: 700;
-            margin: 20px 0;
-        }
-
-        .quantity-controls {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            margin: 25px 0;
-        }
-
-        .quantity-controls button {
-            width: 38px;
-            height: 38px;
-            border: 1px solid #ddd;
-            border-radius: 50%;
-            background: white;
-            cursor: pointer;
-            font-size: 20px;
-        }
-
-        .add-cart-button {
-            background: #0071e3;
-            color: white;
-            border: none;
-            padding: 15px 35px;
-            border-radius: 30px;
-            font-size: 16px;
-            cursor: pointer;
-        }
-
-        .add-cart-button:hover {
-            background: #005bb5;
-        }
-
-        .not-found {
-            text-align: center;
-            padding: 100px 20px;
-        }
-
-        .not-found a {
-            color: #0071e3;
-        }
-
-        @media(max-width: 768px) {
-            .product-detail {
-                grid-template-columns: 1fr;
-                gap: 25px;
-            }
-
-            .product-gallery {
-                min-height: 300px;
-            }
-
-            .product-gallery img {
-                height: 280px;
-            }
-
-            .product-info h1 {
-                font-size: 30px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../css/product-details.css">
 </head>
-
 <body>
 
 <header class="site-header">
     <nav class="navbar">
         <a href="index.html" class="logo">TechStore.</a>
-
         <div class="nav-links">
             <a href="index.html">Home</a>
             <a href="products.html">Products</a>
@@ -144,55 +22,88 @@
     </nav>
 </header>
 
-<main class="product-detail-container" id="productPage">
-
-    <p>
+<main class="product-page" id="productPage">
+    <div class="breadcrumb">
         <a href="products.html">Products</a>
-        / <span id="breadcrumbName">Product</span>
-    </p>
+        <span>/</span>
+        <span id="breadcrumbName">Product</span>
+    </div>
 
-    <section class="product-detail">
-
-        <div>
-            <div class="product-gallery" id="galleryMain">
-                <img
-                    id="mainProductImage"
-                    src=""
-                    alt="Product image"
-                >
+    <section class="product-overview">
+        <div class="gallery-column">
+            <div class="main-gallery">
+                <img id="mainProductImage" src="" alt="Apple product">
             </div>
+            <div class="thumbnail-gallery" id="thumbnailGallery"></div>
+            <p class="image-note">Official Apple product imagery. Image shown in Burgundy finish.</p>
         </div>
 
-        <div class="product-info">
+        <div class="product-information">
+            <p class="product-eyebrow" id="productCategory">iPhone</p>
+            <h1 id="productName">iPhone 18 Pro</h1>
+            <p class="product-tagline">Pro further.</p>
+            <p class="product-description" id="productDescription">
+                Designed for performance, creativity and everyday use.
+            </p>
 
-            <p class="product-category" id="productCategory"></p>
-
-            <h1 id="productName">Loading product...</h1>
-
-            <p class="product-description" id="productDescription"></p>
-
-            <div class="product-price" id="productPrice"></div>
-
-            <div class="quantity-controls">
-                <button type="button" id="decreaseQty">−</button>
-                <span id="quantityValue">1</span>
-                <button type="button" id="increaseQty">+</button>
+            <div class="price-area">
+                <span class="price-label">Price</span>
+                <strong id="productPrice">Price to be updated</strong>
+                <small>Final price and availability will be confirmed.</small>
             </div>
 
-            <button
-                type="button"
-                class="add-cart-button"
-                id="addCartButton"
-            >
+            <div class="configuration">
+                <h2>Choose your finish</h2>
+                <div class="colour-options" id="colourOptions"></div>
+                <p class="selected-option" id="selectedColour"></p>
+
+                <h2>Choose your storage</h2>
+                <div class="storage-options" id="storageOptions"></div>
+                <p class="selected-option" id="selectedStorage"></p>
+            </div>
+
+            <div class="quantity-row">
+                <span>Quantity</span>
+                <div class="quantity-controls">
+                    <button type="button" id="decreaseQty" aria-label="Decrease quantity">−</button>
+                    <span id="quantityValue">1</span>
+                    <button type="button" id="increaseQty" aria-label="Increase quantity">+</button>
+                </div>
+            </div>
+
+            <button type="button" class="add-cart-button" id="addCartButton">
                 Add to Cart
             </button>
+            <p id="cartMessage" class="cart-message" aria-live="polite"></p>
 
-            <p id="cartMessage" aria-live="polite"></p>
-
+            <div class="purchase-note">
+                <p>Free delivery information will be shown when available.</p>
+                <p>Product details are based on Apple's published technical specifications.</p>
+            </div>
         </div>
-
     </section>
 
+    <section class="specifications-section">
+        <div class="specifications-heading">
+            <p class="product-eyebrow">TECHNICAL SPECIFICATIONS</p>
+            <h2 id="specificationTitle">iPhone 18 Pro specifications</h2>
+            <p>Detailed technical information for this exact model.</p>
+        </div>
+        <div id="specificationsContainer" class="specifications-container"></div>
+    </section>
+
+    <section class="box-contents">
+        <h2>What's in the Box</h2>
+        <ul id="boxContents"></ul>
+    </section>
+
+    <section class="source-information">
+        <p>Specifications are reproduced from Apple's published technical information.</p>
+        <a id="officialSource" href="https://www.apple.com/in/iphone-18-pro/specs/"
+           target="_blank" rel="noopener noreferrer">
+            View official Apple technical specifications ↗
+        </a>
+    </section>
 </main>
 
 <footer>
@@ -202,204 +113,6 @@
 </footer>
 
 <script src="../js/app.js"></script>
-
-<script>
-(function () {
-
-    // Apple product category images
-    // Replace with verified Apple product images when available.
-    const imageByCategory = {
-        "iPhone": "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=1200",
-        "Mac": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=1200",
-        "iPad": "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=1200",
-        "Apple Watch": "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=1200",
-        "AirPods": "https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?w=1200",
-        "Apple TV": "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=1200",
-        "Displays": "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=1200",
-        "HomePod": "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=1200",
-        "Apple Vision": "https://images.unsplash.com/photo-1622979135225-d2ba269cf1ac?w=1200",
-        "AirTag": "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=1200",
-        "Apple Home": "https://images.unsplash.com/photo-1558008258-3256797b43f3?w=1200",
-        "Accessories": "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=1200"
-    };
-
-    const descriptions = {
-        "iPhone": "Discover a beautifully designed smartphone experience with powerful performance.",
-        "Mac": "Explore powerful computing designed for work and creativity.",
-        "iPad": "A versatile tablet for creativity, entertainment and productivity.",
-        "Apple Watch": "Stay connected and explore useful features from your wrist.",
-        "AirPods": "Enjoy a wireless listening experience.",
-        "Apple TV": "Bring entertainment and streaming into your living space.",
-        "Displays": "Explore a display experience for work and creativity.",
-        "Apple Vision": "Discover an immersive spatial computing experience.",
-        "AirTag": "A compact tracking accessory designed to locate your belongings.",
-        "HomePod": "Enjoy music and smart home experiences.",
-        "Apple Home": "Explore smart home accessories and connected experiences.",
-        "Accessories": "Explore useful accessories designed for your devices."
-    };
-
-    // Read product ID from URL
-    const params = new URLSearchParams(window.location.search);
-    const productId = Number(params.get("id"));
-
-    // Read selected product safely
-    let selected = null;
-
-    try {
-        selected = JSON.parse(
-            localStorage.getItem("techstore_selected_product") || "null"
-        );
-    } catch (error) {
-        console.error("Selected product error:", error);
-    }
-
-    // Validate product
-    let product = null;
-
-    if (
-        selected &&
-        Number(selected.id) === productId &&
-        productId > 0
-    ) {
-        product = selected;
-    }
-
-    let quantity = 1;
-
-    const productPage = document.getElementById("productPage");
-    const mainImage = document.getElementById("mainProductImage");
-    const galleryMain = document.getElementById("galleryMain");
-    const quantityValue = document.getElementById("quantityValue");
-    const cartMessage = document.getElementById("cartMessage");
-    const addCartButton = document.getElementById("addCartButton");
-
-    function showNotFound() {
-        productPage.innerHTML = `
-            <div class="not-found">
-                <h1>Product not found</h1>
-                <p>Please open the product from the product catalogue.</p>
-                <a href="products.html">Browse Products</a>
-            </div>
-        `;
-    }
-
-    function formatProductPrice(price) {
-        if (
-            price === null ||
-            price === undefined ||
-            !Number.isFinite(Number(price)) ||
-            Number(price) <= 0
-        ) {
-            return "Price to be updated";
-        }
-
-        return formatPrice(Number(price));
-    }
-
-    function updateQuantity() {
-        quantityValue.textContent = quantity;
-    }
-
-    function showProduct() {
-
-        const imageUrl = imageByCategory[product.category];
-
-        document.title = product.name + " | TechStore";
-
-        document.getElementById("breadcrumbName").textContent =
-            product.name;
-
-        document.getElementById("productCategory").textContent =
-            product.category || "Apple Product";
-
-        document.getElementById("productName").textContent =
-            product.name;
-
-        document.getElementById("productDescription").textContent =
-            descriptions[product.category] ||
-            "Explore this product from the TechStore collection.";
-
-        document.getElementById("productPrice").textContent =
-            formatProductPrice(product.price);
-
-        if (imageUrl) {
-            mainImage.src = imageUrl;
-        } else {
-            mainImage.style.display = "none";
-        }
-
-        mainImage.alt = product.name;
-    }
-
-    // Quantity decrease
-    document.getElementById("decreaseQty").addEventListener("click", function () {
-        if (quantity > 1) {
-            quantity--;
-            updateQuantity();
-        }
-    });
-
-    // Quantity increase
-    document.getElementById("increaseQty").addEventListener("click", function () {
-        if (quantity < 10) {
-            quantity++;
-            updateQuantity();
-        }
-    });
-
-    // Add product to cart
-    addCartButton.addEventListener("click", function () {
-
-        if (!product) {
-            cartMessage.textContent = "Product not available.";
-            return;
-        }
-
-        if (typeof addToCart !== "function") {
-            cartMessage.textContent = "Cart service is not loaded. Please refresh.";
-            return;
-        }
-
-        const price =
-            Number.isFinite(Number(product.price)) &&
-            Number(product.price) > 0
-                ? Number(product.price)
-                : null;
-
-        addToCart(
-            product.id,
-            product.name,
-            price,
-            quantity
-        );
-
-        cartMessage.textContent =
-            product.name + " added to cart successfully!";
-    });
-
-    // Image zoom
-    galleryMain.addEventListener("click", function () {
-        galleryMain.classList.toggle("zoomed");
-    });
-
-    // Image fallback
-    mainImage.addEventListener("error", function () {
-        mainImage.style.display = "none";
-        galleryMain.insertAdjacentHTML(
-            "beforeend",
-            '<p>Product image unavailable</p>'
-        );
-    });
-
-    // Initial load
-    if (!product || !productId) {
-        showNotFound();
-    } else {
-        showProduct();
-    }
-
-})();
-</script>
-
+<script src="../js/product-details.js"></script>
 </body>
 </html>
