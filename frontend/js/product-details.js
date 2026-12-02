@@ -6,9 +6,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const params = new URLSearchParams(window.location.search);
     const productId = Number(params.get("id"));
 
-    const products = window.products || [];
+    // products.js uses "const products", not necessarily window.products.
+    const productList =
+        typeof products !== "undefined" ? products : [];
 
-    const product = products.find(
+    const product = productList.find(
         item => Number(item.id) === productId
     );
 
@@ -45,12 +47,17 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-    const details = specifications[product.name];
+    // Find verified specifications for this exact product name.
+    const details = specifications[product.name] || null;
 
+    // Basic product information.
     elements.name.textContent = product.name;
-    elements.category.textContent = product.category || "Apple Product";
+    elements.category.textContent =
+        product.category || "Apple Product";
+
     elements.description.textContent =
         product.description || "Explore this Apple product.";
+
     elements.breadcrumb.textContent = product.name;
 
     const price = Number(product.price);
@@ -68,11 +75,13 @@ document.addEventListener("DOMContentLoaded", () => {
     let selectedStorage = "";
     let quantity = 1;
 
+    // Render colour and storage options.
     function renderOptions(container, values, onSelect) {
         container.replaceChildren();
 
-        (values || []).forEach(value => {
+        values.forEach(value => {
             const button = document.createElement("button");
+
             button.type = "button";
             button.className = "variant-option";
             button.textContent = value;
@@ -83,7 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 container.querySelectorAll("button").forEach(item => {
                     item.classList.toggle(
                         "active",
-                        item.textContent === value
+                        item === button
                     );
                 });
             });
@@ -95,35 +104,52 @@ document.addEventListener("DOMContentLoaded", () => {
     const colourValues = details?.colours || [];
     const storageValues = details?.storage || [];
 
-    renderOptions(elements.colourOptions, colourValues, value => {
-        selectedColour = value;
-        elements.selectedColour.textContent = "Selected: " + value;
-    });
+    renderOptions(
+        elements.colourOptions,
+        colourValues,
+        value => {
+            selectedColour = value;
+            elements.selectedColour.textContent =
+                "Selected: " + value;
+        }
+    );
 
-    renderOptions(elements.storageOptions, storageValues, value => {
-        selectedStorage = value;
-        elements.selectedStorage.textContent = "Selected: " + value;
-    });
+    renderOptions(
+        elements.storageOptions,
+        storageValues,
+        value => {
+            selectedStorage = value;
+            elements.selectedStorage.textContent =
+                "Selected: " + value;
+        }
+    );
 
-    if (colourValues.length) {
+    if (colourValues.length > 0) {
         elements.colourOptions.querySelector("button")?.click();
     } else {
-        elements.colourOptions.textContent = "Not specified";
+        elements.colourOptions.textContent =
+            "Colour options not verified yet.";
+        elements.selectedColour.textContent = "";
     }
 
-    if (storageValues.length) {
+    if (storageValues.length > 0) {
         elements.storageOptions.querySelector("button")?.click();
     } else {
-        elements.storageOptions.textContent = "Not specified";
+        elements.storageOptions.textContent =
+            "Storage options not verified yet.";
+        elements.selectedStorage.textContent = "";
     }
 
+    // Render technical specifications.
     function renderSpecifications() {
         elements.specContainer.replaceChildren();
 
         if (!details?.sections?.length) {
             const message = document.createElement("p");
+
             message.textContent =
-                "Detailed specifications are not available yet.";
+                "Official specifications for this product are being verified. Please check again later.";
+
             elements.specContainer.appendChild(message);
             return;
         }
@@ -134,24 +160,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const heading = document.createElement("h3");
             heading.textContent = section.title;
+
             article.appendChild(heading);
 
             const list = document.createElement("dl");
             list.className = "specification-list";
 
-            Object.entries(section.specs || {}).forEach(([label, value]) => {
-                const row = document.createElement("div");
-                row.className = "specification-row";
+            Object.entries(section.specs || {}).forEach(
+                ([label, value]) => {
+                    const row = document.createElement("div");
+                    row.className = "specification-row";
 
-                const term = document.createElement("dt");
-                term.textContent = label;
+                    const term = document.createElement("dt");
+                    term.textContent = label;
 
-                const description = document.createElement("dd");
-                description.textContent = value;
+                    const description = document.createElement("dd");
+                    description.textContent = value;
 
-                row.append(term, description);
-                list.appendChild(row);
-            });
+                    row.append(term, description);
+                    list.appendChild(row);
+                }
+            );
 
             article.appendChild(list);
             elements.specContainer.appendChild(article);
@@ -160,14 +189,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
     renderSpecifications();
 
+    // Product images.
+    elements.thumbnails.replaceChildren();
+
     const imageList = details?.images || [];
 
-    if (imageList.length) {
+    if (imageList.length > 0) {
         elements.image.src = imageList[0];
         elements.image.alt = product.name;
 
         imageList.forEach((url, index) => {
             const thumbnail = document.createElement("button");
+
             thumbnail.type = "button";
             thumbnail.className = "product-thumbnail";
 
@@ -184,20 +217,24 @@ document.addEventListener("DOMContentLoaded", () => {
             elements.thumbnails.appendChild(thumbnail);
         });
     } else {
-        elements.image.alt = product.name + " image unavailable";
         elements.image.removeAttribute("src");
+        elements.image.alt =
+            product.name + " image not available";
+
         elements.thumbnails.textContent =
-            "Official product images will be added after verification.";
+            "Verified Apple product images will be added after verification.";
     }
 
+    // Specification heading.
     elements.specTitle.textContent =
         product.name + " Technical Specifications";
 
+    // Box contents.
     elements.boxContents.replaceChildren();
 
     const boxItems = details?.boxContents || [];
 
-    if (boxItems.length) {
+    if (boxItems.length > 0) {
         const list = document.createElement("ul");
 
         boxItems.forEach(item => {
@@ -209,14 +246,18 @@ document.addEventListener("DOMContentLoaded", () => {
         elements.boxContents.appendChild(list);
     } else {
         elements.boxContents.textContent =
-            "Box contents not specified.";
+            "Box contents not verified yet.";
     }
 
-    if (details?.source) {
-        elements.source.href = details.source;
-    } else {
-        elements.source.href = "https://www.apple.com/in/";
-    }
+    // Official source.
+    elements.source.href =
+        details?.source || "https://www.apple.com/in/";
+
+    elements.source.target = "_blank";
+    elements.source.rel = "noopener noreferrer";
+
+    // Quantity controls.
+    elements.quantity.textContent = quantity;
 
     elements.decrease.addEventListener("click", () => {
         quantity = Math.max(1, quantity - 1);
@@ -228,6 +269,7 @@ document.addEventListener("DOMContentLoaded", () => {
         elements.quantity.textContent = quantity;
     });
 
+    // Add product to cart.
     elements.addCart.addEventListener("click", () => {
         if (typeof addToCart !== "function") {
             elements.message.textContent =
