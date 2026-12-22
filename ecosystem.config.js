@@ -1,9 +1,10 @@
 const path = require("node:path");
 
 const services = [
-    ["techstore-authentication", "authentication", 3001],
+    ["techstore-auth", "authentication", 3001],
     ["techstore-user", "user", 3002],
     ["techstore-product", "product", 3003],
+
     ["techstore-order", "order", 3004]
 ];
 

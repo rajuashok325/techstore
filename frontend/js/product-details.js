@@ -23,7 +23,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         message: document.getElementById("productMessage"),
         specs: document.getElementById("specificationsContainer"),
         box: document.getElementById("boxContents"),
-        source: document.getElementById("officialSource")
+        source: document.getElementById("officialSource"),
+        sourceNote: document.getElementById("sourceNote")
     };
 
     const id = Number(new URLSearchParams(window.location.search).get("id"));
@@ -52,13 +53,31 @@ document.addEventListener("DOMContentLoaded", async () => {
     elements.category.textContent = product.category;
     elements.name.textContent = product.name;
     elements.description.textContent = product.description || "No description is available.";
-    elements.source.href = product.sourceUrl || "https://www.apple.com/";
-    elements.source.textContent = "View product information on Apple.com";
-    elements.source.target = "_blank";
-    elements.source.rel = "noopener noreferrer";
+    try {
+        const source = new URL(product.sourceUrl);
+        const isAppleSource = source.protocol === "https:" &&
+            (source.hostname === "apple.com" || source.hostname.endsWith(".apple.com"));
+        if (isAppleSource) {
+            elements.source.href = source.href;
+            elements.sourceNote.hidden = false;
+        } else {
+            elements.sourceNote.hidden = true;
+        }
+    } catch {
+        elements.sourceNote.hidden = true;
+    }
 
-    const images = Array.isArray(product.images) ? product.images.filter(Boolean) : [];
-    if (product.imageUrl && !images.includes(product.imageUrl)) images.unshift(product.imageUrl);
+    const isAppleImage = value => {
+        try {
+            const image = new URL(value);
+            return image.protocol === "https:" &&
+                (image.hostname === "apple.com" || image.hostname.endsWith(".apple.com"));
+        } catch {
+            return false;
+        }
+    };
+    const images = Array.isArray(product.images) ? product.images.filter(isAppleImage) : [];
+    if (isAppleImage(product.imageUrl) && !images.includes(product.imageUrl)) images.unshift(product.imageUrl);
     if (!images.length) {
         elements.image.hidden = true;
         elements.image.parentElement.classList.add("image-unavailable");
@@ -112,14 +131,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         updateSelection();
     }
 
-    function addOptionButtons(container, options, selected, onSelect) {
+    function addOptionButtons(container, options, selected, onSelect, isAvailable = () => true) {
         container.replaceChildren();
         options.forEach(value => {
             const button = document.createElement("button");
             button.type = "button";
             button.className = "variant-option";
             button.textContent = value;
-            const active = value === selected();
+            const active = value === selected;
+            button.disabled = !isAvailable(value);
             button.classList.toggle("active", active);
             button.setAttribute("aria-pressed", String(active));
             button.addEventListener("click", () => {
@@ -136,33 +156,47 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const colours = [...new Set(variants.map(variant => variant.colour).filter(Boolean))];
     const storages = [...new Set(variants.map(variant => variant.storage).filter(Boolean))];
-    if (colours.length) {
-        selectedColour = colours[0];
-        addOptionButtons(elements.colours, colours, () => selectedColour, value => {
-            selectedColour = value;
-            const matchingStorage = variants.find(variant => variant.colour === value)?.storage || "";
-            if (matchingStorage) selectedStorage = matchingStorage;
-            selectVariant();
-        });
-    } else {
-        elements.colourSection.hidden = true;
+    function renderVariantOptions() {
+        if (colours.length) {
+            addOptionButtons(elements.colours, colours, selectedColour, value => {
+                selectedColour = value;
+                if (!variants.some(variant =>
+                    variant.colour === selectedColour && (variant.storage || "") === selectedStorage
+                )) {
+                    selectedStorage = variants.find(variant => variant.colour === selectedColour)?.storage || "";
+                }
+                renderVariantOptions();
+                selectVariant();
+            });
+        }
+        if (storages.length) {
+            addOptionButtons(
+                elements.storageOptions,
+                storages,
+                selectedStorage,
+                value => {
+                    selectedStorage = value;
+                    selectVariant();
+                },
+                value => variants.some(variant =>
+                    (variant.colour || "") === selectedColour && variant.storage === value
+                )
+            );
+        }
     }
-
-    if (storages.length) {
-        selectedStorage = storages[0];
-        addOptionButtons(elements.storageOptions, storages, () => selectedStorage, value => {
-            selectedStorage = value;
-            selectVariant();
-        });
-    } else {
-        elements.storageSection.hidden = true;
-    }
+    if (colours.length) selectedColour = colours[0];
+    else elements.colourSection.hidden = true;
+    if (storages.length) selectedStorage = variants.find(variant =>
+        (variant.colour || "") === selectedColour
+    )?.storage || storages[0];
+    else elements.storageSection.hidden = true;
+    renderVariantOptions();
 
     if (!colours.length && !storages.length && variants.length > 1) {
         elements.configurationSection.hidden = false;
         const labels = variants.map(variant => variant.label);
         selectedVariant = variants[0];
-        addOptionButtons(elements.configurationOptions, labels, () => selectedVariant?.label, label => {
+        addOptionButtons(elements.configurationOptions, labels, selectedVariant?.label, label => {
             selectedVariant = variants.find(variant => variant.label === label);
             updateSelection();
         });
@@ -207,6 +241,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     elements.specs.replaceChildren();
     const specifications = Array.isArray(product.specifications) ? product.specifications : [];
+    const packageContents = specifications.find(specification =>
+        ["what's in the box", "package contents", "in the box"].includes(
+            String(specification.title || "").trim().toLowerCase()
+        )
+    );
     if (!specifications.length) {
         const empty = document.createElement("p");
         empty.className = "product-description";
@@ -224,7 +263,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             elements.specs.appendChild(card);
         });
     }
-    elements.box.textContent = "Package contents vary by model and region. Confirm included items on Apple's product page.";
+    elements.box.textContent = packageContents?.value ||
+        "Package contents have not been verified for this listing.";
 
     elements.add.addEventListener("click", async () => {
         try {

@@ -183,6 +183,7 @@ img { display: block; max-width: 100%; }
 .compare-select { display: flex; justify-content: center; align-items: center; gap: 7px; margin-top: 12px; color: var(--muted); font-size: 12px; cursor: pointer; }
 .compare-select input { width: 16px; height: 16px; accent-color: var(--blue); }
 .compare-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin: 0 0 18px; padding: 17px 20px; border: 1px solid var(--line); border-radius: 15px; background: #fff; }
+.compare-toolbar[hidden], .product-comparison[hidden] { display: none; }
 .compare-toolbar p { margin: 0; color: var(--muted); font-size: 13px; }
 .product-comparison { margin: 0 0 24px; padding: 22px; border-radius: 18px; background: var(--wash); }
 .product-comparison h2 { margin: 0 0 16px; font-size: 24px; }

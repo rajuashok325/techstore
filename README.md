@@ -1,6 +1,6 @@
 # TechStore
 
-TechStore retains its five-service architecture. During this development phase, the four non-AI services and static storefront are the active focus; the AI service and PostgreSQL migration are intentionally paused.
+TechStore retains its five-service architecture. Frontend and non-AI service/API code can be improved in this phase. The AI service remains paused, and PostgreSQL connections, schema changes, migrations, and database writes remain prohibited.
 
 | Service | Port | Phase status |
 | --- | ---: | --- |
@@ -12,10 +12,21 @@ TechStore retains its five-service architecture. During this development phase, 
 
 Services are configured to bind to `127.0.0.1`. Do not expose service ports or PostgreSQL to the public internet.
 
+The Product Service serves the catalogue from PostgreSQL and accepts admin-managed product specifications, Apple-hosted image/source URLs, variants, verified prices, and stock. Blank prices or stock remain explicitly unconfirmed. The Admin Products page can edit product details, add/deactivate variants, change prices, adjust stock, and archive/reactivate products. These flows are unit-tested with mocked database clients only; they are not live until an approved database configuration and schema are available.
+
+Admin catalog routes use the Product Service and require an administrator bearer token:
+
+- `GET /api/products/admin` lists active and archived products with variants.
+- `POST /api/products` creates a product and its initial variant(s).
+- `PUT /api/products/:id` updates product copy, category, Apple source/images, and specifications.
+- `POST /api/products/:id/variants` and `PUT /api/products/:id/variants/:variantId` manage configurations.
+- `PATCH /api/products/:id/variants/:variantId/stock` records verified stock (or `null` when unknown).
+- `PATCH /api/products/:id/status` archives/reactivates a product.
+
 ## Phase guardrails
 
 - Do **not** run `backend/services/authentication/migrate.js` or apply `backend/migrations/001_initial_schema.sql`. The migration is retained for a later phase.
-- Do not change database credentials, tables, or records. No database migration or database write was performed for this phase.
+- Schema-compatible service code may be updated, but do not connect to PostgreSQL, change credentials or tables, apply migrations, or modify database records. No live database operation has been performed for this phase.
 - Do not configure Bedrock, AWS IAM for Bedrock, or Guardrails. AI service files remain intact but are not part of the active PM2 process list; NGINX returns HTTP 503 for `/api/ai/`.
 - The frontend AI assistant and AI-backed product comparison are disabled. They make no AI API requests.
 - No payment provider is connected. Checkout, when the required services/data are available, records only an explicitly unpaid `pending_payment` order; it must not be presented as a completed purchase.
@@ -28,7 +39,7 @@ From the repository root, serve the static frontend without starting backend ser
 python3 -m http.server 8080 --directory frontend
 ```
 
-Open `http://localhost:8080/pages/index.html`. API-dependent catalog, account, bag synchronization, and order features require the corresponding active service and existing database configuration. When those are unavailable, the UI should show an error or an unconfirmed state rather than fake success.
+Open `http://localhost:8080/` (redirects to the storefront) or `http://localhost:8080/pages/index.html`. API-dependent catalog, account, bag synchronization, and order features require the corresponding active service and existing database configuration. When those are unavailable, the UI should show an error or an unconfirmed state rather than fake success.
 
 If active services are already configured for local use, their `CORS_ORIGIN` allowlist must include `http://localhost:8080`. Do not change database credentials as part of this phase.
 

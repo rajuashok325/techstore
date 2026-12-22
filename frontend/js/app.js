@@ -116,11 +116,18 @@
         if (token) headers.Authorization = `Bearer ${token}`;
         if (options.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
         const response = await fetch(path, { ...options, headers });
+        const contentType = response.headers.get("content-type") || "";
+        if (!/application\/(?:[\w.-]+\+)?json/i.test(contentType)) {
+            if (response.status === 404 && contentType.toLowerCase().includes("text/html")) {
+                throw new Error(`No API route is serving ${path}. The static preview does not provide catalogue data; route this request through the Product Service/API gateway.`);
+            }
+            throw new Error(`The API returned a non-JSON response (HTTP ${response.status}) for ${path}.`);
+        }
         let data;
         try {
             data = await response.json();
-        } catch (error) {
-            throw new Error(`The API returned an unreadable response (${response.status}).`);
+        } catch {
+            throw new Error(`The API returned invalid JSON (HTTP ${response.status}) for ${path}.`);
         }
         if (!response.ok) throw new Error(data.message || `Request failed (${response.status})`);
         return data;

@@ -114,9 +114,30 @@ select {
     font-size: 14px;
 }
 
+label {
+    display: block;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: -10px;
+}
+
 textarea {
     min-height: 100px;
     resize: vertical;
+}
+
+fieldset {
+    display: grid;
+    gap: 15px;
+    padding: 18px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+}
+
+legend {
+    padding: 0 6px;
+    font-weight: 600;
 }
 
 button {
@@ -126,6 +147,27 @@ button {
     border: none;
     border-radius: 6px;
     cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.admin-actions,
+td .admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.form-message {
+    min-height: 1.25em;
+    color: #b42318;
+}
+
+.form-message.success {
+    color: #137333;
 }
 
 button:hover {
@@ -158,6 +200,24 @@ th {
 
 td {
     color: #4b5563;
+}
+
+.product-variant-row {
+    background: #f9fafb;
+}
+
+.product-variant-row td:first-child {
+    padding-left: 28px;
+}
+
+.product-variant-row td input {
+    min-width: 130px;
+    margin-bottom: 6px;
+}
+
+.product-variant-row td button {
+    margin: 3px;
+    white-space: nowrap;
 }
 
 /* Mobile Responsive */

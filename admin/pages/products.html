@@ -38,45 +38,60 @@
             <h2>Add New Product</h2>
 
             <form id="productForm">
+                <label for="productName">Product name</label>
+                <input type="text" id="productName" minlength="2" maxlength="160" required>
+                <label for="productCategory">Category</label>
+                <input type="text" id="productCategory" minlength="2" maxlength="80" required>
+                <label for="productDescription">Original product description</label>
+                <textarea id="productDescription" minlength="3" maxlength="5000" required></textarea>
+                <label for="productSourceUrl">Official Apple product source URL</label>
+                <input type="url" id="productSourceUrl" placeholder="https://www.apple.com/..." required>
+                <label for="productImageUrl">Primary Apple product image URL</label>
+                <input type="url" id="productImageUrl" placeholder="https://www.apple.com/...">
+                <label for="productImages">Additional Apple image URLs (one per line)</label>
+                <textarea id="productImages"></textarea>
+                <label for="productSpecifications">Verified specifications (one “Title: Value” per line)</label>
+                <textarea id="productSpecifications" placeholder="Display: Verified display details&#10;Chip: Verified processor&#10;Camera: Verified camera details&#10;Battery: Verified battery details&#10;Storage: Available capacities&#10;Colours: Available finishes&#10;Dimensions: Verified dimensions"></textarea>
+                <fieldset id="initialVariantFields">
+                    <legend>Initial product variant</legend>
+                    <label for="productVariantLabel">Variant label</label>
+                    <input type="text" id="productVariantLabel" maxlength="160" placeholder="e.g. 256 GB">
+                    <label for="productColour">Colour / finish</label>
+                    <input type="text" id="productColour" maxlength="80">
+                    <label for="productStorage">Storage / capacity</label>
+                    <input type="text" id="productStorage" maxlength="80">
+                    <label for="productPrice">Verified price (leave blank if unconfirmed)</label>
+                    <input type="number" id="productPrice" min="0.01" max="9999999999.99" step="0.01">
+                    <label for="productStock">Verified stock (leave blank if unconfirmed)</label>
+                    <input type="number" id="productStock" min="0" max="2147483647" step="1">
+                </fieldset>
+                <p id="productFormMessage" class="form-message" role="status" aria-live="polite"></p>
+                <div class="admin-actions">
+                    <button id="productSubmitButton" type="submit">Add Product</button>
+                    <button id="cancelProductEdit" type="button" hidden>Cancel edit</button>
+                </div>
+            </form>
+        </section>
 
-                <input
-                    type="text"
-                    id="productName"
-                    placeholder="Product Name"
-                    required
-                >
-
-                <input
-                    type="number"
-                    id="productPrice"
-                    placeholder="Product Price"
-                    min="1"
-                    required
-                >
-
-                <input
-                    type="text"
-                    id="productCategory"
-                    placeholder="Category"
-                    required
-                >
-
-                <input
-                    type="number"
-                    id="productStock"
-                    placeholder="Stock Quantity"
-                    min="0"
-                    required
-                >
-
-                <textarea
-                    id="productDescription"
-                    placeholder="Product Description"
-                    required
-                ></textarea>
-
-                <button type="submit">Add Product</button>
-
+        <section class="content-section">
+            <h2>Add a variant</h2>
+            <form id="variantForm">
+                <label for="variantProductId">Product</label>
+                <select id="variantProductId" required>
+                    <option value="">Load products to choose one</option>
+                </select>
+                <label for="variantLabel">Variant label</label>
+                <input type="text" id="variantLabel" maxlength="160" required>
+                <label for="variantColour">Colour / finish</label>
+                <input type="text" id="variantColour" maxlength="80">
+                <label for="variantStorage">Storage / capacity</label>
+                <input type="text" id="variantStorage" maxlength="80">
+                <label for="variantPrice">Verified price (leave blank if unconfirmed)</label>
+                <input type="number" id="variantPrice" min="0.01" max="9999999999.99" step="0.01">
+                <label for="variantStock">Verified stock (leave blank if unconfirmed)</label>
+                <input type="number" id="variantStock" min="0" max="2147483647" step="1">
+                <p id="variantFormMessage" class="form-message" role="status" aria-live="polite"></p>
+                <button type="submit">Add variant</button>
             </form>
         </section>
 
@@ -88,11 +103,11 @@
                     <thead>
                         <tr>
                             <th>ID</th>
-                            <th>Name</th>
+                            <th>Product / variant</th>
                             <th>Price</th>
                             <th>Category</th>
                             <th>Stock</th>
-                            <th>Action</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
 
