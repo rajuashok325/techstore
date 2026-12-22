@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Your account — TechStore</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div data-site-header></div>
+    <main id="main" class="account-layout">
+        <div class="account-header">
+            <div>
+                <p class="eyebrow">Your space</p>
+                <h1 id="accountWelcome">Your account.</h1>
+            </div>
+            <button id="logoutButton" class="button button-secondary" type="button">Sign out</button>
+        </div>
+        <p id="accountMessage" class="form-message" role="status" aria-live="polite"></p>
+        <div class="account-grid">
+            <section class="account-panel">
+                <h2>Profile</h2>
+                <form id="profileForm" class="form-stack">
+                    <div class="field">
+                        <label for="profileName">Name</label>
+                        <input id="profileName" name="name" autocomplete="name" required disabled>
+                    </div>
+                    <div class="field">
+                        <label for="profileEmail">Email</label>
+                        <input id="profileEmail" name="email" type="email" autocomplete="email" disabled>
+                    </div>
+                    <p id="profileMessage" class="form-message" role="status" aria-live="polite"></p>
+                    <div class="button-row button-row-left">
+                        <button id="editProfileButton" class="button button-secondary" type="button">Edit profile</button>
+                        <button id="saveProfileButton" class="button" type="submit" hidden>Save changes</button>
+                    </div>
+                </form>
+            </section>
+            <section class="account-panel">
+                <h2>Order history</h2>
+                <div id="orderHistory" class="order-list" aria-live="polite">
+                    <p class="account-empty">Loading your orders…</p>
+                </div>
+            </section>
+            <section class="account-panel">
+                <h2>Saved addresses</h2>
+                <div id="addressList" class="order-list" aria-live="polite">
+                    <p class="account-empty">Loading saved addresses…</p>
+                </div>
+                <form id="addressForm" class="form-stack address-form">
+                    <h3 id="addressFormTitle">Add an address</h3>
+                    <input id="addressId" type="hidden">
+                    <div class="field">
+                        <label for="addressRecipient">Recipient name</label>
+                        <input id="addressRecipient" autocomplete="name" required>
+                    </div>
+                    <div class="field">
+                        <label for="addressPhone">Phone (optional)</label>
+                        <input id="addressPhone" type="tel" autocomplete="tel">
+                    </div>
+                    <div class="field">
+                        <label for="addressStreet">Street address</label>
+                        <input id="addressStreet" autocomplete="street-address" required>
+                    </div>
+                    <div class="field">
+                        <label for="addressCity">City</label>
+                        <input id="addressCity" autocomplete="address-level2" required>
+                    </div>
+                    <div class="field">
+                        <label for="addressRegion">State / region</label>
+                        <input id="addressRegion" autocomplete="address-level1" required>
+                    </div>
+                    <div class="field">
+                        <label for="addressPostal">Postal code</label>
+                        <input id="addressPostal" autocomplete="postal-code" required>
+                    </div>
+                    <div class="field">
+                        <label for="addressCountry">Country</label>
+                        <input id="addressCountry" autocomplete="country-name" required>
+                    </div>
+                    <label class="address-default"><input id="addressDefault" type="checkbox"> Make default address</label>
+                    <p id="addressMessage" class="form-message" role="status" aria-live="polite"></p>
+                    <div class="button-row button-row-left">
+                        <button class="button" type="submit">Save address</button>
+                        <button id="cancelAddressEdit" class="button button-secondary" type="button" hidden>Cancel edit</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+    <div data-site-footer></div>
+    <script src="../js/app.js"></script>
+    <script src="../js/account.js"></script>
+</body>
+</html>

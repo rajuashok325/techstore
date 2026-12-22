@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Checkout — TechStore</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div data-site-header></div>
+    <main id="main" class="checkout-layout">
+        <p class="eyebrow">Checkout</p>
+        <h1>Almost yours.</h1>
+        <ol class="checkout-steps" aria-label="Checkout progress">
+            <li data-step-indicator="1" class="active">Bag</li>
+            <li data-step-indicator="2">Delivery</li>
+            <li data-step-indicator="3">Review</li>
+        </ol>
+        <p class="checkout-warning"><strong>Payment is not connected.</strong> Submitting this checkout records an unpaid pending order only. No payment is taken, and the order is not confirmed or fulfilled until a payment provider is connected.</p>
+        <div id="checkoutEmpty" class="empty-cart" hidden>
+            <span class="empty-cart-icon" aria-hidden="true">⌑</span>
+            <h2>Your bag is waiting.</h2>
+            <p>Add products before continuing to checkout.</p>
+            <a class="button" href="products.html">Explore products</a>
+        </div>
+        <div id="checkoutContent" class="checkout-grid">
+            <div>
+                <section id="checkoutStep1" class="checkout-section">
+                    <h2>1. Shopping bag</h2>
+                    <div id="checkoutItems" class="order-list"></div>
+                    <button id="continueToAddress" class="button" type="button">Continue to delivery details</button>
+                </section>
+                <section id="checkoutStep2" class="checkout-section" hidden>
+                    <h2>2. Delivery details</h2>
+                    <p class="variant-note">Choose one of your saved delivery addresses. <a href="account.html">Manage addresses</a>.</p>
+                    <form id="addressForm" class="form-stack">
+                        <div class="field full">
+                            <label for="savedAddress">Delivery address</label>
+                            <select id="savedAddress" required>
+                                <option value="">Loading saved addresses…</option>
+                            </select>
+                        </div>
+                        <p id="addressMessage" class="form-message full" role="status" aria-live="polite"></p>
+                        <div class="button-row button-row-left full">
+                            <button id="backToBag" class="button button-secondary" type="button">Back to bag</button>
+                            <button class="button" type="submit">Review order</button>
+                        </div>
+                    </form>
+                </section>
+                <section id="checkoutStep3" class="checkout-section" hidden>
+                    <h2>3. Review order</h2>
+                    <div id="checkoutReview"></div>
+                    <p class="checkout-warning">A secure payment provider is not connected. This action records an unpaid order and temporarily reserves its stock; it does not take payment or confirm a purchase.</p>
+                    <div class="button-row button-row-left">
+                        <button id="backToAddress" class="button button-secondary" type="button">Edit delivery details</button>
+                        <button id="submitOrder" class="button" type="button">Record pending order</button>
+                    </div>
+                    <p id="orderMessage" class="form-message" role="status" aria-live="polite"></p>
+                </section>
+            </div>
+            <aside class="checkout-summary">
+                <h2>Order summary</h2>
+                <div id="checkoutSummary"></div>
+            </aside>
+        </div>
+    </main>
+    <div data-site-footer></div>
+    <script src="../js/app.js"></script>
+    <script src="../js/checkout.js"></script>
+</body>
+</html>

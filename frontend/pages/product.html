@@ -1,151 +1,72 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Explore Apple products and technical specifications at TechStore.">
-    <title>Product Details | TechStore</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Product details, verified highlights and configuration options at TechStore.">
+    <title>Product details — TechStore</title>
     <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/product-details.css">
 </head>
-
 <body>
-
-    <header class="site-header">
-        <div class="header-container">
-            <a href="index.html" class="logo">TechStore</a>
-
-            <nav class="main-nav">
-                <a href="index.html">Home</a>
-                <a href="products.html">Products</a>
-                <a href="cart.html">Cart</a>
-                <a href="login.html">Sign In</a>
-            </nav>
-        </div>
-    </header>
-
-    <main class="product-details-page">
-
-        <nav class="product-breadcrumb" aria-label="Breadcrumb">
-            <a href="index.html">Home</a>
-            <span>/</span>
-            <a href="products.html">Products</a>
-            <span>/</span>
-            <span id="breadcrumbProductName">Product Details</span>
+    <div data-site-header></div>
+    <main id="main" class="product-detail-layout">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="index.html">Home</a><span aria-hidden="true">/</span>
+            <a href="products.html">Collection</a><span aria-hidden="true">/</span>
+            <span id="breadcrumbProductName">Product</span>
         </nav>
-
         <section class="product-overview">
-
             <div class="product-gallery">
                 <div class="main-image-container">
-                    <img
-                        id="mainProductImage"
-                        src=""
-                        alt="Apple product"
-                    >
+                    <img id="mainProductImage" alt="" decoding="async">
                 </div>
-
-                <div
-                    id="thumbnailGallery"
-                    class="thumbnail-gallery"
-                ></div>
+                <div id="thumbnailGallery" class="thumbnail-gallery" aria-label="Product images"></div>
             </div>
-
             <div class="product-information">
-
-                <p id="productCategory" class="product-category"></p>
-
-                <h1 id="productName">Loading product...</h1>
-
-                <p id="productDescription"></p>
-
-                <h2 id="productPrice"></h2>
-
-                <div class="variant-section">
-                    <h3>Colour</h3>
+                <p id="productCategory" class="eyebrow"></p>
+                <h1 id="productName">Loading product…</h1>
+                <p id="productDescription" class="product-description"></p>
+                <p class="detail-price"><strong id="productPrice">Price not confirmed</strong><br><span id="productAvailability" class="variant-note">Availability not confirmed</span></p>
+                <section id="colourSection" class="variant-section" aria-labelledby="colourHeading">
+                    <h2 id="colourHeading">Finish</h2>
                     <div id="colourOptions" class="variant-options"></div>
-                    <p id="selectedColour"></p>
-                </div>
-
-                <div class="variant-section">
-                    <h3>Storage</h3>
+                    <p id="selectedColour" class="variant-note" aria-live="polite"></p>
+                </section>
+                <section id="storageSection" class="variant-section" aria-labelledby="storageHeading">
+                    <h2 id="storageHeading">Capacity</h2>
                     <div id="storageOptions" class="variant-options"></div>
-                    <p id="selectedStorage"></p>
+                    <p id="selectedStorage" class="variant-note" aria-live="polite"></p>
+                </section>
+                <section id="configurationSection" class="variant-section" aria-labelledby="configurationHeading" hidden>
+                    <h2 id="configurationHeading">Configuration</h2>
+                    <div id="configurationOptions" class="variant-options"></div>
+                </section>
+                <div class="quantity-row">
+                    <strong>Quantity</strong>
+                    <div class="quantity-control">
+                        <button id="decreaseQuantity" type="button" aria-label="Decrease quantity">−</button>
+                        <span id="productQuantity" aria-live="polite">1</span>
+                        <button id="increaseQuantity" type="button" aria-label="Increase quantity">+</button>
+                    </div>
                 </div>
-
-                <div class="quantity-section">
-                    <h3>Quantity</h3>
-
-                    <button id="decreaseQuantity" type="button">−</button>
-
-                    <span id="productQuantity">1</span>
-
-                    <button id="increaseQuantity" type="button">+</button>
-                </div>
-
-                <button
-                    id="addCartButton"
-                    class="add-to-cart-button"
-                    type="button"
-                >
-                    Add to Bag
-                </button>
-
-                <p id="productMessage" role="status"></p>
-
+                <button id="addCartButton" class="button add-to-cart-button" type="button" disabled>Not currently available</button>
+                <p id="productMessage" class="product-message" role="status" aria-live="polite"></p>
+                <p class="notice">Guest bag selections are stored on this browser. Signed-in bag items are saved by the Order Service. Prices and stock are shown only when confirmed by the product service.</p>
             </div>
-
         </section>
-
         <section class="specifications-section">
-
-            <div class="specifications-heading">
-                <p>TECHNICAL DETAILS</p>
-                <h2 id="specificationTitle">Product Specifications</h2>
-                <p>
-                    Explore the technical details and features of this product.
-                </p>
-            </div>
-
-            <div
-                id="specificationsContainer"
-                class="specifications-container"
-            >
-                <p>Loading specifications...</p>
-            </div>
-
+            <h2>At a glance</h2>
+            <div id="specificationsContainer" class="specifications-container"></div>
         </section>
-
         <section class="box-contents-section">
-            <h2>What's in the Box</h2>
-            <div id="boxContents"></div>
+            <h2>Package contents</h2>
+            <p id="boxContents" class="product-description"></p>
         </section>
-
-        <section class="official-source-section">
-            <p>For official technical information:</p>
-            <a
-                id="officialSource"
-                href="https://www.apple.com/in/"
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                Visit Apple Official Website
-            </a>
-        </section>
-
+        <p class="source-note">Product information and imagery are sourced from Apple's public product pages. <a id="officialSource" href="https://www.apple.com/" target="_blank" rel="noopener noreferrer">Visit Apple</a>.</p>
     </main>
-
-    <footer class="site-footer">
-        <p>© 2026 TechStore. All rights reserved.</p>
-    </footer>
-
-    <!-- JavaScript files -->
+    <div data-site-footer></div>
     <script src="../js/app.js"></script>
     <script src="../js/products.js"></script>
-    <script src="../js/product-specifications.js"></script>
     <script src="../js/product-details.js"></script>
-
 </body>
 </html>

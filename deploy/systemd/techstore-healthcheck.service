@@ -1,0 +1,8 @@
+[Unit]
+Description=Check TechStore microservice health endpoints
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=techstore
+ExecStart=/var/www/techstore/deploy/health-check.sh

@@ -1,227 +1,260 @@
+(function () {
+    const AI_COMPARISON_ENABLED = false;
+    const grid = document.getElementById("productGrid");
+    const search = document.getElementById("productSearch");
+    const category = document.getElementById("categoryFilter");
+    const sort = document.getElementById("sortFilter");
+    const count = document.getElementById("productCount");
+    const compareToolbar = document.getElementById("compareToolbar");
+    const compareSelection = document.getElementById("compareSelection");
+    const compareButton = document.getElementById("compareProducts");
+    const comparison = document.getElementById("productComparison");
+    if (!grid || !search || !category || !count) return;
 
-const products = [
-    // AIRPODS
-    { id: 101, name: "AirPods 5", category: "AirPods", icon: "🎧" },
-    { id: 102, name: "AirPods Pro 3", category: "AirPods", icon: "🎧" },
-    { id: 103, name: "AirPods Max 2", category: "AirPods", icon: "🎧" },
+    let activeController;
+    let requestNumber = 0;
+    const selectedProductIds = new Set();
+    window.TECHSTORE_PRODUCTS = [];
 
-    // APPLE TV
-    { id: 104, name: "Apple TV 4K (4th Generation)", category: "Apple TV", icon: "📺" },
-
-    // APPLE WATCH
-    { id: 105, name: "Apple Watch Series 12", category: "Apple Watch", icon: "⌚" },
-    { id: 106, name: "Apple Watch Ultra 4", category: "Apple Watch", icon: "⌚" },
-    { id: 107, name: "Apple Watch SE 3", category: "Apple Watch", icon: "⌚" },
-
-    // IPAD
-    { id: 108, name: "iPad Pro 11-inch (M5)", category: "iPad", icon: "📱" },
-    { id: 109, name: "iPad Pro 13-inch (M5)", category: "iPad", icon: "📱" },
-    { id: 110, name: "iPad Air 11-inch (M4)", category: "iPad", icon: "📱" },
-    { id: 111, name: "iPad Air 13-inch (M4)", category: "iPad", icon: "📱" },
-    { id: 112, name: "iPad (A16)", category: "iPad", icon: "📱" },
-    { id: 113, name: "iPad mini (A17 Pro)", category: "iPad", icon: "📱" },
-
-    // IPHONE
-    { id: 114, name: "iPhone Duo", category: "iPhone", icon: "📱" },
-    { id: 115, name: "iPhone 18 Pro", category: "iPhone", icon: "📱" },
-    { id: 116, name: "iPhone 18 Pro Max", category: "iPhone", icon: "📱" },
-    { id: 117, name: "iPhone Air", category: "iPhone", icon: "📱" },
-    { id: 118, name: "iPhone 17", category: "iPhone", icon: "📱" },
-    { id: 119, name: "iPhone 17e", category: "iPhone", icon: "📱" },
-    { id: 120, name: "iPhone 16", category: "iPhone", icon: "📱" },
-
-    // MAC
-    { id: 121, name: "MacBook Neo (A18 Pro)", category: "Mac", icon: "💻" },
-    { id: 122, name: "MacBook Air 13-inch (M5)", category: "Mac", icon: "💻" },
-    { id: 123, name: "MacBook Air 15-inch (M5)", category: "Mac", icon: "💻" },
-    { id: 124, name: "MacBook Pro 14-inch (M6)", category: "Mac", icon: "💻" },
-    { id: 125, name: "MacBook Pro 14-inch (M5 Pro)", category: "Mac", icon: "💻" },
-    { id: 126, name: "MacBook Pro 14-inch (M5 Max)", category: "Mac", icon: "💻" },
-    { id: 127, name: "MacBook Pro 16-inch (M5 Pro)", category: "Mac", icon: "💻" },
-    { id: 128, name: "MacBook Pro 16-inch (M5 Max)", category: "Mac", icon: "💻" },
-    { id: 129, name: "iMac (M6)", category: "Mac", icon: "🖥️" },
-    { id: 130, name: "Mac mini (M6)", category: "Mac", icon: "🖥️" },
-    { id: 131, name: "Mac mini (M5 Pro)", category: "Mac", icon: "🖥️" },
-    { id: 132, name: "Mac Studio (M5 Max)", category: "Mac", icon: "🖥️" },
-    { id: 133, name: "Mac Studio (M5 Ultra)", category: "Mac", icon: "🖥️" },
-    { id: 134, name: "Mac Pro (Older Generation)", category: "Mac", icon: "🖥️" },
-
-    // APPLE VISION
-    { id: 135, name: "Apple Vision Pro (M5)", category: "Apple Vision", icon: "🥽" },
-    { id: 136, name: "Apple Vision Pro (M2)", category: "Apple Vision", icon: "🥽" },
-
-    // AIRTAG
-    { id: 137, name: "AirTag", category: "AirTag", icon: "📍" },
-    { id: 138, name: "AirTag 4-Pack", category: "AirTag", icon: "📍" },
-
-    // HOMEPOD
-    { id: 139, name: "HomePod mini 2", category: "HomePod", icon: "🔊" },
-    { id: 140, name: "HomePod (2nd Generation)", category: "HomePod", icon: "🔊" },
-
-    // DISPLAYS
-    { id: 141, name: "Studio Display", category: "Displays", icon: "🖥️" },
-    { id: 142, name: "Studio Display XDR", category: "Displays", icon: "🖥️" },
-
-    // APPLE HOME
-    { id: 143, name: "Apple HomeView", category: "Apple Home", icon: "🏠" },
-    { id: 144, name: "Apple HomeView Wall Mounted", category: "Apple Home", icon: "🏠" },
-
-    // ACCESSORIES
-    { id: 147, name: "USB-C Power Adapters", category: "Accessories", icon: "🔌" },
-    { id: 148, name: "USB-C Cables", category: "Accessories", icon: "🔌" },
-    { id: 149, name: "EarPods", category: "Accessories", icon: "🎧" },
-    { id: 150, name: "AirPods Accessories", category: "Accessories", icon: "🎧" },
-    { id: 151, name: "iPhone Cases", category: "Accessories", icon: "📱" },
-    { id: 152, name: "MagSafe Chargers", category: "Accessories", icon: "🔋" },
-    { id: 153, name: "MagSafe Wallets", category: "Accessories", icon: "👛" },
-    { id: 154, name: "Apple Pencil", category: "Accessories", icon: "✏️" },
-    { id: 155, name: "Magic Keyboard for iPad", category: "Accessories", icon: "⌨️" },
-    { id: 156, name: "Smart Folio", category: "Accessories", icon: "📱" },
-    { id: 157, name: "Magic Mouse", category: "Accessories", icon: "🖱️" },
-    { id: 158, name: "Magic Keyboard for Mac", category: "Accessories", icon: "⌨️" },
-    { id: 159, name: "Magic Trackpad", category: "Accessories", icon: "🖱️" },
-    { id: 160, name: "Apple Watch Bands", category: "Accessories", icon: "⌚" },
-    { id: 161, name: "Apple Watch Chargers", category: "Accessories", icon: "🔌" },
-    { id: 162, name: "AirTag Key Rings and Holders", category: "Accessories", icon: "📍" },
-    { id: 163, name: "HomePod Accessories", category: "Accessories", icon: "🔊" },
-    { id: 164, name: "Display Accessories", category: "Accessories", icon: "🖥️" }
-];
-
-// PRODUCT IMAGES
-const productImages = {
-    "iPhone": "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=1200",
-    "Mac": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=1200",
-    "iPad": "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=1200",
-    "Apple Watch": "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=1200",
-    "AirPods": "https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?w=1200",
-    "Apple TV": "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=1200",
-    "Displays": "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=1200",
-    "HomePod": "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=1200",
-    "Apple Vision": "https://images.unsplash.com/photo-1622979135225-d2ba269cf1ac?w=1200",
-    "AirTag": "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=1200",
-    "Apple Home": "https://images.unsplash.com/photo-1558008258-3256797b43f3?w=1200",
-    "Accessories": "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=1200"
-};
-
-// HTML ELEMENTS
-const productGrid = document.getElementById("productGrid");
-const productSearch = document.getElementById("productSearch");
-const categoryFilter = document.getElementById("categoryFilter");
-const productCount = document.getElementById("productCount");
-
-// OPEN PRODUCT DETAILS
-function openProduct(product) {
-    localStorage.setItem(
-        "techstore_selected_product",
-        JSON.stringify(product)
-    );
-
-    window.location.href = `product.html?id=${product.id}`;
-}
-
-// DISPLAY PRODUCTS
-function displayProducts(items) {
-    productGrid.innerHTML = "";
-
-    productCount.textContent = `${items.length} products`;
-
-    if (items.length === 0) {
-        productGrid.innerHTML =
-            '<p class="no-products">No products found.</p>';
-        return;
+    function updateCompareToolbar(message = "") {
+        if (!AI_COMPARISON_ENABLED) return;
+        compareToolbar.hidden = selectedProductIds.size === 0;
+        compareSelection.textContent = message ||
+            `${selectedProductIds.size} selected. Choose 2–4 products to compare.`;
+        compareButton.disabled = selectedProductIds.size < 2 || selectedProductIds.size > 4;
     }
 
-    items.forEach(product => {
-        const card = document.createElement("article");
-        card.className = "product-card";
+    function showFailure(error) {
+        grid.replaceChildren();
+        const message = document.createElement("p");
+        message.className = "empty-state";
+        message.textContent = `The catalogue could not be loaded: ${error.message}`;
+        grid.appendChild(message);
+        count.textContent = "Catalogue unavailable";
+    }
 
-        // IMAGE
-        const image = document.createElement("div");
-        image.className = "product-image";
+    function render(products) {
+        grid.replaceChildren();
+        window.TECHSTORE_PRODUCTS = products;
+        count.textContent = `${products.length} ${products.length === 1 ? "product" : "products"}`;
+        if (!products.length) {
+            const empty = document.createElement("p");
+            empty.className = "empty-state";
+            empty.textContent = "No products match your search. Try another name or category.";
+            grid.appendChild(empty);
+            return;
+        }
 
-        const img = document.createElement("img");
+        products.forEach((product, index) => {
+            const card = document.createElement("article");
+            card.className = "product-card reveal";
+            card.style.transitionDelay = `${Math.min(index % 6, 5) * 35}ms`;
 
-        img.src = productImages[product.category] ||
-            productImages["Accessories"];
+            const media = document.createElement("div");
+            media.className = "product-card-media";
+            if (product.imageUrl) {
+                const image = document.createElement("img");
+                image.src = product.imageUrl;
+                image.alt = product.name;
+                image.loading = "lazy";
+                image.decoding = "async";
+                image.addEventListener("error", () => {
+                    image.hidden = true;
+                    media.classList.add("image-unavailable");
+                }, { once: true });
+                media.appendChild(image);
+            } else {
+                media.classList.add("image-unavailable");
+            }
 
-        img.alt = product.name;
-        img.loading = "lazy";
+            const label = document.createElement("p");
+            label.className = "eyebrow";
+            label.textContent = product.category;
 
-        img.onerror = function () {
-            image.innerHTML =
-                `<span class="product-fallback">${product.icon}</span>`;
-        };
+            const title = document.createElement("h3");
+            title.textContent = product.name;
 
-        image.appendChild(img);
+            const description = document.createElement("p");
+            description.className = "product-description";
+            description.textContent = product.description;
 
-        // CATEGORY
-        const category = document.createElement("p");
-        category.className = "product-category";
-        category.textContent = product.category;
+            const price = document.createElement("p");
+            price.className = "product-price";
+            price.textContent = product.price == null
+                ? "Price not confirmed"
+                : `From ${window.formatPrice(product.price)}`;
 
-        // NAME
-        const name = document.createElement("h3");
-        name.textContent = product.name;
+            const stock = document.createElement("p");
+            stock.className = "product-price";
+            stock.textContent = product.availability === "in_stock"
+                ? `${product.stock} available`
+                : product.availability === "out_of_stock"
+                    ? "Currently unavailable"
+                    : "Availability not confirmed";
 
-        // PRICE
-        const price = document.createElement("p");
-        price.className = "product-price";
-        price.textContent = "Price to be updated";
+            const link = document.createElement("a");
+            link.className = "button";
+            link.href = `product.html?id=${encodeURIComponent(product.id)}`;
+            link.textContent = "Explore";
 
-        // STATUS
-        const status = document.createElement("p");
-        status.className = "product-status";
-        status.textContent = "Availability to be confirmed";
-
-        // BUTTON
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = "View Product";
-
-        button.addEventListener("click", function () {
-            openProduct(product);
+            card.append(media, label, title, description, price, stock, link);
+            if (AI_COMPARISON_ENABLED) {
+                const compareLabel = document.createElement("label");
+                compareLabel.className = "compare-select";
+                const compareInput = document.createElement("input");
+                compareInput.type = "checkbox";
+                compareInput.checked = selectedProductIds.has(Number(product.id));
+                compareInput.setAttribute("aria-label", `Compare ${product.name}`);
+                compareInput.addEventListener("change", () => {
+                    const id = Number(product.id);
+                    if (compareInput.checked && selectedProductIds.size >= 4) {
+                        compareInput.checked = false;
+                        updateCompareToolbar("You can compare up to four products at a time.");
+                        return;
+                    }
+                    if (compareInput.checked) selectedProductIds.add(id);
+                    else selectedProductIds.delete(id);
+                    comparison.hidden = true;
+                    updateCompareToolbar();
+                });
+                compareLabel.append(compareInput, document.createTextNode("Compare"));
+                card.appendChild(compareLabel);
+            }
+            grid.appendChild(card);
+            requestAnimationFrame(() => card.classList.add("is-visible"));
         });
+        updateCompareToolbar();
+    }
 
-        card.append(
-            image,
-            category,
-            name,
-            price,
-            status,
-            button
-        );
+    async function load() {
+        const thisRequest = ++requestNumber;
+        activeController?.abort();
+        activeController = new AbortController();
+        const params = new URLSearchParams();
+        const query = search.value.trim();
+        if (query) params.set("q", query);
+        if (category.value !== "all") params.set("category", category.value);
+        if (sort?.value) params.set("sort", sort.value);
 
-        productGrid.appendChild(card);
+        try {
+            const data = await window.apiRequest(`/api/products${params.size ? `?${params}` : ""}`, {
+                signal: activeController.signal
+            });
+            if (thisRequest !== requestNumber) return;
+            if (!Array.isArray(data.products)) throw new Error("The product service returned an invalid catalogue.");
+            render(data.products);
+        } catch (error) {
+            if (error.name === "AbortError" || thisRequest !== requestNumber) return;
+            showFailure(error);
+            console.error("Product catalogue request failed:", error);
+        }
+    }
+
+    async function loadCategories() {
+        try {
+            const data = await window.apiRequest("/api/categories");
+            if (!Array.isArray(data.categories)) throw new Error("The category service returned invalid data.");
+            const selected = new URLSearchParams(window.location.search).get("category") || "all";
+            category.replaceChildren(new Option("All categories", "all"));
+            data.categories.forEach(item => {
+                const option = new Option(item.name, item.name);
+                category.add(option);
+            });
+            category.value = data.categories.some(item => item.name === selected) ? selected : "all";
+        } catch (error) {
+            console.error("Category list request failed:", error);
+            throw error;
+        }
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    search.value = params.get("q") || "";
+    category.addEventListener("change", load);
+    sort?.addEventListener("change", load);
+    let timer;
+    search.addEventListener("input", () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(load, 180);
     });
-}
 
-// SEARCH AND CATEGORY FILTER
-function filterProducts() {
-    const searchText =
-        productSearch.value.toLowerCase().trim();
+    async function compareSelectedProducts() {
+        if (selectedProductIds.size < 2 || selectedProductIds.size > 4) return;
+        compareButton.disabled = true;
+        compareButton.textContent = "Comparing…";
+        comparison.hidden = false;
+        comparison.replaceChildren();
+        const loading = document.createElement("p");
+        loading.textContent = "Comparing verified catalogue details…";
+        comparison.appendChild(loading);
+        try {
+            const data = await window.apiRequest("/api/ai/compare", {
+                method: "POST",
+                body: JSON.stringify({ productIds: [...selectedProductIds] })
+            });
+            if (!Array.isArray(data.products) || typeof data.analysis !== "string") {
+                throw new Error("The comparison service returned invalid data.");
+            }
+            comparison.replaceChildren();
+            const heading = document.createElement("h2");
+            heading.textContent = "A closer look";
+            const productGrid = document.createElement("div");
+            productGrid.className = "comparison-grid";
+            data.products.forEach(product => {
+                const card = document.createElement("article");
+                card.className = "comparison-card";
+                const name = document.createElement("h3");
+                name.textContent = product.name;
+                const categoryLabel = document.createElement("p");
+                categoryLabel.className = "eyebrow";
+                categoryLabel.textContent = product.category;
+                const priceLabel = document.createElement("p");
+                priceLabel.textContent = product.price == null
+                    ? "Price not confirmed"
+                    : `From ${window.formatPrice(product.price)}`;
+                const specifications = document.createElement("ul");
+                (Array.isArray(product.specifications) ? product.specifications : []).forEach(specification => {
+                    const item = document.createElement("li");
+                    item.textContent = `${specification.title || "Detail"}: ${specification.value || "Not confirmed"}`;
+                    specifications.appendChild(item);
+                });
+                card.append(categoryLabel, name, priceLabel, specifications);
+                if (product.sourceUrl) {
+                    const source = document.createElement("a");
+                    source.href = product.sourceUrl;
+                    source.target = "_blank";
+                    source.rel = "noopener noreferrer";
+                    source.className = "text-link";
+                    source.textContent = "Official product information";
+                    card.appendChild(source);
+                }
+                productGrid.appendChild(card);
+            });
+            const summary = document.createElement("p");
+            summary.className = "comparison-summary";
+            summary.textContent = data.analysis;
+            comparison.append(heading, productGrid, summary);
+        } catch (error) {
+            comparison.replaceChildren();
+            const failure = document.createElement("p");
+            failure.textContent = `Comparison is unavailable: ${error.message}`;
+            comparison.appendChild(failure);
+            console.error("Product comparison request failed:", error);
+        } finally {
+            compareButton.textContent = "Compare selected";
+            updateCompareToolbar();
+        }
+    }
 
-    const selectedCategory = categoryFilter.value;
+    if (AI_COMPARISON_ENABLED) {
+        document.getElementById("clearComparison").addEventListener("click", () => {
+            selectedProductIds.clear();
+            grid.querySelectorAll(".compare-select input").forEach(input => { input.checked = false; });
+            comparison.replaceChildren();
+            comparison.hidden = true;
+            updateCompareToolbar();
+        });
+        compareButton.addEventListener("click", compareSelectedProducts);
+    }
 
-    const filtered = products.filter(product => {
-        const matchesSearch =
-            product.name.toLowerCase().includes(searchText) ||
-            product.category.toLowerCase().includes(searchText);
-
-        const matchesCategory =
-            selectedCategory === "all" ||
-            product.category === selectedCategory;
-
-        return matchesSearch && matchesCategory;
-    });
-
-    displayProducts(filtered);
-}
-
-// EVENT LISTENERS
-productSearch.addEventListener("input", filterProducts);
-categoryFilter.addEventListener("change", filterProducts);
-
-// INITIAL DISPLAY
-displayProducts(products);
-
-console.log(`TechStore: ${products.length} products loaded successfully`);
+    loadCategories().then(load).catch(showFailure);
+})();

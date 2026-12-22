@@ -1,79 +1,54 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>All Products | TechStore</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Browse verified Apple product families and current models selected by TechStore.">
+    <title>Shop the collection — TechStore</title>
     <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/products.css">
 </head>
 <body>
-
-<header class="site-header">
-    <nav class="navbar">
-        <a href="index.html" class="logo">TechStore.</a>
-
-        <div class="nav-links">
-            <a href="index.html">Home</a>
-            <a href="products.html">Products</a>
-            <a href="login.html">Login</a>
-            <a href="register.html">Register</a>
-            <a href="cart.html">Cart</a>
-        </div>
-    </nav>
-</header>
-
-<main class="catalogue-container">
-
-    <section class="catalogue-hero">
-        <p class="eyebrow">DISCOVER THE APPLE COLLECTION</p>
-        <h1>Innovation in Every Product.</h1>
-        <p>Explore Apple devices, accessories and more.</p>
-    </section>
-
-    <section class="catalogue-tools">
-        <input
-            type="search"
-            id="productSearch"
-            placeholder="Search Apple products..."
-        >
-
-        <select id="categoryFilter">
-            <option value="all">All Categories</option>
-            <option value="iPhone">iPhone</option>
-            <option value="Mac">Mac</option>
-            <option value="iPad">iPad</option>
-            <option value="Apple Watch">Apple Watch</option>
-            <option value="AirPods">AirPods</option>
-            <option value="Apple TV">Apple TV</option>
-            <option value="Apple Vision">Apple Vision</option>
-            <option value="AirTag">AirTag</option>
-            <option value="HomePod">HomePod</option>
-            <option value="Displays">Displays</option>
-            <option value="Apple Home">Apple Home</option>
-
-            <option value="Accessories">Accessories</option>
-        </select>
-    </section>
-
-    <div class="catalogue-heading">
-        <h2>All Products</h2>
-        <p id="productCount">Loading products...</p>
-    </div>
-
-    <section id="productGrid" class="product-grid">
-        <p>Loading catalogue...</p>
-    </section>
-
-</main>
-
-<footer class="site-footer">
-    <p>© 2026 TechStore. All rights reserved.</p>
-</footer>
-
-<script src="../js/app.js"></script>
-<script src="../js/products.js"></script>
-
+    <div data-site-header></div>
+    <main id="main" class="container">
+        <section class="page-intro">
+            <p class="eyebrow">The collection</p>
+            <h1 class="headline">Find your next<br>favourite.</h1>
+            <p class="subhead">A considered selection of current Apple products. Product prices and stock are shown only when confirmed by the connected store.</p>
+        </section>
+        <section aria-label="Find products">
+            <div class="catalogue-tools">
+                <label class="sr-only" for="productSearch">Search products</label>
+                <input class="catalogue-search" type="search" id="productSearch" placeholder="Search the collection" autocomplete="off">
+                <label class="sr-only" for="categoryFilter">Filter by category</label>
+                <select id="categoryFilter">
+                    <option value="all">All categories</option>
+                </select>
+                <label class="sr-only" for="sortFilter">Sort products</label>
+                <select id="sortFilter">
+                    <option value="name_asc">Name, A–Z</option>
+                    <option value="name_desc">Name, Z–A</option>
+                    <option value="price_asc">Price, low to high</option>
+                    <option value="price_desc">Price, high to low</option>
+                    <option value="newest">Recently added</option>
+                </select>
+            </div>
+            <div class="catalogue-meta">
+                <h2>Explore the lineup</h2>
+                <p id="productCount" aria-live="polite">Loading selection…</p>
+            </div>
+            <section id="compareToolbar" class="compare-toolbar" aria-label="Product comparison" hidden>
+                <p id="compareSelection" aria-live="polite">Select two to four products to compare.</p>
+                <div class="button-row button-row-left">
+                    <button id="compareProducts" class="button" type="button" disabled>Compare selected</button>
+                    <button id="clearComparison" class="button button-secondary" type="button">Clear</button>
+                </div>
+            </section>
+            <section id="productComparison" class="product-comparison" aria-live="polite" hidden></section>
+            <div id="productGrid" class="product-grid" aria-live="polite"></div>
+        </section>
+    </main>
+    <div data-site-footer></div>
+    <script src="../js/app.js"></script>
+    <script src="../js/products.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 
-const PRODUCT_API = "http://localhost:3003/api";
+const PRODUCT_API = "/api";
 const token = localStorage.getItem("techstore_token");
 
 const productForm = document.getElementById("productForm");
@@ -39,9 +39,9 @@ async function loadProducts() {
             const values = [
                 product.id,
                 product.name,
-                `₹${Number(product.price).toLocaleString("en-IN")}`,
+                product.price == null ? "Not confirmed" : `₹${Number(product.price).toLocaleString("en-IN")}`,
                 product.category,
-                product.stock
+                product.stock == null ? "Not confirmed" : product.stock
             ];
 
             values.forEach(value => {

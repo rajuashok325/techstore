@@ -1,5 +1,5 @@
 
-const ADMIN_AUTH_API = "http://localhost:3001/api/auth";
+const ADMIN_AUTH_API = "/api/auth";
 
 const loginForm = document.getElementById("adminLoginForm");
 

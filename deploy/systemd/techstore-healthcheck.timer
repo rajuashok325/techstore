@@ -1,0 +1,11 @@
+[Unit]
+Description=Run TechStore health checks every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+Persistent=true
+Unit=techstore-healthcheck.service
+
+[Install]
+WantedBy=timers.target

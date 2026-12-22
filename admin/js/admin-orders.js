@@ -1,5 +1,5 @@
 
-const ORDER_API = "http://localhost:3004/api";
+const ORDER_API = "/api";
 const token = localStorage.getItem("techstore_token");
 
 const orderTableBody = document.getElementById("orderTableBody");
@@ -22,7 +22,7 @@ async function loadOrders() {
         document.getElementById("totalOrders").textContent = orders.length;
 
         document.getElementById("pendingOrders").textContent =
-            orders.filter(order => order.status === "pending").length;
+            orders.filter(order => order.status === "pending" || order.status === "pending_payment").length;
 
         document.getElementById("completedOrders").textContent =
             orders.filter(order => order.status === "completed").length;
@@ -56,15 +56,16 @@ async function loadOrders() {
             const statusCell = document.createElement("td");
             const statusSelect = document.createElement("select");
 
-            ["pending", "processing", "shipped", "completed", "cancelled"]
-                .forEach(status => {
+            const statuses = ["processing", "shipped", "completed", "cancelled"];
+            if (!statuses.includes(order.status)) statuses.unshift(order.status);
+            statuses.forEach(status => {
                     const option = document.createElement("option");
                     option.value = status;
-                    option.textContent = status;
+                    option.textContent = status.replaceAll("_", " ");
                     statusSelect.appendChild(option);
                 });
 
-            statusSelect.value = order.status || "pending";
+            statusSelect.value = order.status || "pending_payment";
             statusCell.appendChild(statusSelect);
             row.appendChild(statusCell);
 
@@ -74,7 +75,12 @@ async function loadOrders() {
             updateButton.textContent = "Update";
             updateButton.type = "button";
 
+            updateButton.disabled = true;
+            statusSelect.addEventListener("change", () => {
+                updateButton.disabled = statusSelect.value === order.status;
+            });
             updateButton.addEventListener("click", () => {
+                if (statusSelect.value === order.status) return;
                 updateOrderStatus(order.id, statusSelect.value);
             });
 

@@ -1,0 +1,88 @@
+server {
+    listen 80;
+    server_name _;
+    server_tokens off;
+
+    client_max_body_size 64k;
+
+    location = / {
+        return 302 /pages/index.html;
+    }
+
+    location = /admin {
+        return 302 /admin/pages/login.html;
+    }
+
+    location ^~ /admin/ {
+        alias /var/www/techstore/admin/;
+    }
+
+    location = /api/admin/users {
+        proxy_pass http://127.0.0.1:3002/api/admin/users;
+        include /etc/nginx/snippets/techstore-proxy-headers.conf;
+    }
+
+    location = /api/admin/orders {
+        proxy_pass http://127.0.0.1:3004/api/admin/orders;
+        include /etc/nginx/snippets/techstore-proxy-headers.conf;
+    }
+
+    location ^~ /api/admin/orders/ {
+        proxy_pass http://127.0.0.1:3004;
+        include /etc/nginx/snippets/techstore-proxy-headers.conf;
+    }
+
+    location = /api/admin/dashboard {
+        proxy_pass http://127.0.0.1:3003/api/admin/dashboard;
+        include /etc/nginx/snippets/techstore-proxy-headers.conf;
+    }
+
+    location ^~ /api/auth/ {
+        proxy_pass http://127.0.0.1:3001;
+        include /etc/nginx/snippets/techstore-proxy-headers.conf;
+    }
+
+    location ^~ /api/users/ {
+        proxy_pass http://127.0.0.1:3002;
+        include /etc/nginx/snippets/techstore-proxy-headers.conf;
+    }
+
+    location ^~ /api/products/ {
+        proxy_pass http://127.0.0.1:3003;
+        include /etc/nginx/snippets/techstore-proxy-headers.conf;
+    }
+
+    location = /api/products {
+        proxy_pass http://127.0.0.1:3003/api/products;
+        include /etc/nginx/snippets/techstore-proxy-headers.conf;
+    }
+
+    location ^~ /api/categories {
+        proxy_pass http://127.0.0.1:3003;
+        include /etc/nginx/snippets/techstore-proxy-headers.conf;
+    }
+
+    location ^~ /api/cart {
+        proxy_pass http://127.0.0.1:3004;
+        include /etc/nginx/snippets/techstore-proxy-headers.conf;
+    }
+
+    location ^~ /api/orders/ {
+        proxy_pass http://127.0.0.1:3004;
+        include /etc/nginx/snippets/techstore-proxy-headers.conf;
+    }
+
+    location ^~ /api/ai/ {
+        default_type application/json;
+        return 503 '{"success":false,"message":"AI service is paused"}';
+    }
+
+    location ^~ /api/ {
+        return 404;
+    }
+
+    location / {
+        root /var/www/techstore/frontend;
+        try_files $uri =404;
+    }
+}

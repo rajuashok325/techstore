@@ -1,106 +1,65 @@
+require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
-const jwt = require("jsonwebtoken");
-require("dotenv").config();
+const helmet = require("helmet");
+const { rateLimit } = require("express-rate-limit");
+const db = require("./db");
+const { createCartOrderRoutes } = require("./routes/cart-orders");
 
+const PORT = Number(process.env.PORT || 3004);
+const HOST = process.env.SERVICE_HOST || "127.0.0.1";
+const origins = (process.env.CORS_ORIGIN || "").split(",").map(value => value.trim()).filter(Boolean);
 const app = express();
-const PORT = process.env.PORT || 3004;
-const JWT_SECRET =
-    process.env.JWT_SECRET || "temporary-development-secret";
-
-app.use(cors());
-app.use(express.json());
-
-// Temporary in-memory order storage.
-// PostgreSQL integration will be added later.
-const orders = [];
-let nextOrderId = 1;
-
-// Verify login token
-function authenticateToken(req, res, next) {
-    const authHeader = req.headers.authorization;
-    const token = authHeader && authHeader.split(" ")[1];
-
-    if (!token) {
-        return res.status(401).json({
-            success: false,
-            message: "Access token is required"
-        });
+app.disable("x-powered-by");
+app.set("trust proxy", 1);
+app.use(helmet());
+app.use(cors({
+    origin(origin, callback) {
+        if (!origin || origins.includes(origin)) return callback(null, true);
+        return callback(new Error("Origin is not allowed by CORS"));
     }
+}));
+app.use(express.json({ limit: "64kb" }));
+app.use(rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 180,
+    standardHeaders: "draft-8",
+    legacyHeaders: false
+}));
 
-    jwt.verify(token, JWT_SECRET, (err, user) => {
-        if (err) {
-            return res.status(403).json({
-                success: false,
-                message: "Invalid or expired token"
-            });
-        }
-
-        req.user = user;
-        next();
-    });
+async function health(req, res) {
+    try {
+        await db.query("SELECT 1");
+        return res.json({ success: true, service: "order", database: "connected" });
+    } catch (error) {
+        console.error("Order database health check failed:", error.message);
+        return res.status(503).json({ success: false, service: "order", database: "unavailable" });
+    }
 }
+app.get("/health", health);
 
-// Health check
-app.get("/health", (req, res) => {
-    res.json({
-        success: true,
-        service: "TechStore Order Service",
-        message: "Order service is running"
-    });
-});
+const routes = createCartOrderRoutes({ db });
+app.use("/api", routes.router);
+app.use("/api/admin", routes.adminRouter);
 
-// Create order
-app.post("/api/orders", authenticateToken, (req, res) => {
-    const { items, totalAmount, shippingAddress } = req.body;
-
-    if (
-        !Array.isArray(items) ||
-        items.length === 0 ||
-        typeof totalAmount !== "number" ||
-        totalAmount <= 0 ||
-        !shippingAddress
-    ) {
-        return res.status(400).json({
-            success: false,
-            message: "Valid items, totalAmount and shippingAddress are required"
-        });
+app.use((error, req, res, next) => {
+    if (res.headersSent) return next(error);
+    if (error.type === "entity.too.large") {
+        return res.status(413).json({ success: false, message: "Request body is too large" });
     }
-
-    const order = {
-        id: nextOrderId++,
-        userId: req.user.id,
-        items,
-        totalAmount,
-        shippingAddress,
-        status: "Pending",
-        createdAt: new Date().toISOString()
-    };
-
-    orders.push(order);
-
-    res.status(201).json({
-        success: true,
-        message: "Order created successfully",
-        order
-    });
+    if (error.message === "Origin is not allowed by CORS") {
+        return res.status(403).json({ success: false, message: "Origin is not allowed" });
+    }
+    console.error("Order request failed:", error.message);
+    return res.status(500).json({ success: false, message: "Order service error" });
 });
 
-// Get logged-in user's orders
-app.get("/api/orders/my-orders", authenticateToken, (req, res) => {
-    const userOrders = orders.filter(
-        order => order.userId === req.user.id
-    );
+const server = app.listen(PORT, HOST, () => console.log(`Order Service listening on ${HOST}:${PORT}`));
+function shutdown() {
+    server.close(() => db.end().finally(() => process.exit(0)));
+}
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);
 
-    res.json({
-        success: true,
-        count: userOrders.length,
-        orders: userOrders
-    });
-});
-
-// Start server
-app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Order Service running on port ${PORT}`);
-});
+module.exports = app;

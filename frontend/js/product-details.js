@@ -1,296 +1,249 @@
-
-document.addEventListener("DOMContentLoaded", () => {
-    const specifications =
-        window.TECHSTORE_PRODUCT_SPECIFICATIONS || {};
-
-    const params = new URLSearchParams(window.location.search);
-    const productId = Number(params.get("id"));
-
-    // products.js uses "const products", not necessarily window.products.
-    const productList =
-        typeof products !== "undefined" ? products : [];
-
-    const product = productList.find(
-        item => Number(item.id) === productId
-    );
-
+document.addEventListener("DOMContentLoaded", async () => {
     const elements = {
-        name: document.getElementById("productName"),
+        breadcrumb: document.getElementById("breadcrumbProductName"),
         category: document.getElementById("productCategory"),
+        name: document.getElementById("productName"),
         description: document.getElementById("productDescription"),
         price: document.getElementById("productPrice"),
+        availability: document.getElementById("productAvailability"),
         image: document.getElementById("mainProductImage"),
         thumbnails: document.getElementById("thumbnailGallery"),
-        colourOptions: document.getElementById("colourOptions"),
+        colours: document.getElementById("colourOptions"),
+        colourSection: document.getElementById("colourSection"),
         selectedColour: document.getElementById("selectedColour"),
+        storageSection: document.getElementById("storageSection"),
         storageOptions: document.getElementById("storageOptions"),
         selectedStorage: document.getElementById("selectedStorage"),
+        configurationSection: document.getElementById("configurationSection"),
+        configurationOptions: document.getElementById("configurationOptions"),
         quantity: document.getElementById("productQuantity"),
         decrease: document.getElementById("decreaseQuantity"),
         increase: document.getElementById("increaseQuantity"),
-        addCart: document.getElementById("addCartButton"),
+        add: document.getElementById("addCartButton"),
         message: document.getElementById("productMessage"),
-        specTitle: document.getElementById("specificationTitle"),
-        specContainer: document.getElementById("specificationsContainer"),
-        boxContents: document.getElementById("boxContents"),
-        source: document.getElementById("officialSource"),
-        breadcrumb: document.getElementById("breadcrumbProductName")
+        specs: document.getElementById("specificationsContainer"),
+        box: document.getElementById("boxContents"),
+        source: document.getElementById("officialSource")
     };
 
-    if (!product) {
+    const id = Number(new URLSearchParams(window.location.search).get("id"));
+    if (!Number.isSafeInteger(id) || id < 1) {
         elements.name.textContent = "Product not found";
-        elements.description.textContent =
-            "This product could not be found in our catalogue.";
-        elements.specContainer.textContent =
-            "Specifications are unavailable.";
-        elements.addCart.disabled = true;
+        elements.description.textContent = "Choose a product from the collection to view its details.";
+        elements.add.disabled = true;
         return;
     }
 
-    // Find verified specifications for this exact product name.
-    const details = specifications[product.name] || null;
-
-    // Basic product information.
-    elements.name.textContent = product.name;
-    elements.category.textContent =
-        product.category || "Apple Product";
-
-    elements.description.textContent =
-        product.description || "Explore this Apple product.";
+    let product;
+    try {
+        const data = await window.apiRequest(`/api/products/${id}`);
+        product = data.product;
+        if (!product) throw new Error("The product service returned no product details.");
+    } catch (error) {
+        elements.name.textContent = "Product details unavailable";
+        elements.description.textContent = error.message;
+        elements.add.disabled = true;
+        elements.specs.textContent = "Technical information could not be loaded.";
+        console.error("Product detail request failed:", error);
+        return;
+    }
 
     elements.breadcrumb.textContent = product.name;
+    elements.category.textContent = product.category;
+    elements.name.textContent = product.name;
+    elements.description.textContent = product.description || "No description is available.";
+    elements.source.href = product.sourceUrl || "https://www.apple.com/";
+    elements.source.textContent = "View product information on Apple.com";
+    elements.source.target = "_blank";
+    elements.source.rel = "noopener noreferrer";
 
-    const price = Number(product.price);
+    const images = Array.isArray(product.images) ? product.images.filter(Boolean) : [];
+    if (product.imageUrl && !images.includes(product.imageUrl)) images.unshift(product.imageUrl);
+    if (!images.length) {
+        elements.image.hidden = true;
+        elements.image.parentElement.classList.add("image-unavailable");
+    }
+    function showImage(url, index) {
+        elements.image.style.opacity = "0";
+        const candidate = new Image();
+        candidate.onload = () => {
+            elements.image.src = url;
+            elements.image.alt = `${product.name}, official product image ${index + 1}`;
+            elements.image.hidden = false;
+            elements.image.style.opacity = "1";
+        };
+        candidate.onerror = () => {
+            elements.message.textContent = "This product image could not be loaded.";
+            elements.image.parentElement.classList.add("image-unavailable");
+        };
+        candidate.src = url;
+        elements.thumbnails.querySelectorAll("button").forEach((button, buttonIndex) => {
+            button.classList.toggle("active", buttonIndex === index);
+        });
+    }
 
-    elements.price.textContent =
-        Number.isFinite(price) && price > 0
-            ? new Intl.NumberFormat("en-IN", {
-                style: "currency",
-                currency: "INR",
-                maximumFractionDigits: 0
-            }).format(price)
-            : "Price to be announced";
+    elements.thumbnails.replaceChildren();
+    images.forEach((url, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "product-thumbnail";
+        button.setAttribute("aria-label", `Show product image ${index + 1}`);
+        const thumbnail = document.createElement("img");
+        thumbnail.src = url;
+        thumbnail.alt = "";
+        thumbnail.loading = "lazy";
+        button.appendChild(thumbnail);
+        button.addEventListener("click", () => showImage(url, index));
+        elements.thumbnails.appendChild(button);
+    });
+    if (images.length) showImage(images[0], 0);
 
+    const variants = Array.isArray(product.variants) ? product.variants : [];
     let selectedColour = "";
     let selectedStorage = "";
+    let selectedVariant = null;
     let quantity = 1;
 
-    // Render colour and storage options.
-    function renderOptions(container, values, onSelect) {
+    function selectVariant() {
+        selectedVariant = variants.find(variant =>
+            (variant.colour || "") === selectedColour &&
+            (variant.storage || "") === selectedStorage
+        ) || null;
+        updateSelection();
+    }
+
+    function addOptionButtons(container, options, selected, onSelect) {
         container.replaceChildren();
-
-        values.forEach(value => {
+        options.forEach(value => {
             const button = document.createElement("button");
-
             button.type = "button";
             button.className = "variant-option";
             button.textContent = value;
-
+            const active = value === selected();
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-pressed", String(active));
             button.addEventListener("click", () => {
-                onSelect(value);
-
-                container.querySelectorAll("button").forEach(item => {
-                    item.classList.toggle(
-                        "active",
-                        item === button
-                    );
+                container.querySelectorAll("button").forEach(option => {
+                    const isSelected = option === button;
+                    option.classList.toggle("active", isSelected);
+                    option.setAttribute("aria-pressed", String(isSelected));
                 });
+                onSelect(value);
             });
-
             container.appendChild(button);
         });
     }
 
-    const colourValues = details?.colours || [];
-    const storageValues = details?.storage || [];
-
-    renderOptions(
-        elements.colourOptions,
-        colourValues,
-        value => {
+    const colours = [...new Set(variants.map(variant => variant.colour).filter(Boolean))];
+    const storages = [...new Set(variants.map(variant => variant.storage).filter(Boolean))];
+    if (colours.length) {
+        selectedColour = colours[0];
+        addOptionButtons(elements.colours, colours, () => selectedColour, value => {
             selectedColour = value;
-            elements.selectedColour.textContent =
-                "Selected: " + value;
-        }
-    );
+            const matchingStorage = variants.find(variant => variant.colour === value)?.storage || "";
+            if (matchingStorage) selectedStorage = matchingStorage;
+            selectVariant();
+        });
+    } else {
+        elements.colourSection.hidden = true;
+    }
 
-    renderOptions(
-        elements.storageOptions,
-        storageValues,
-        value => {
+    if (storages.length) {
+        selectedStorage = storages[0];
+        addOptionButtons(elements.storageOptions, storages, () => selectedStorage, value => {
             selectedStorage = value;
-            elements.selectedStorage.textContent =
-                "Selected: " + value;
+            selectVariant();
+        });
+    } else {
+        elements.storageSection.hidden = true;
+    }
+
+    if (!colours.length && !storages.length && variants.length > 1) {
+        elements.configurationSection.hidden = false;
+        const labels = variants.map(variant => variant.label);
+        selectedVariant = variants[0];
+        addOptionButtons(elements.configurationOptions, labels, () => selectedVariant?.label, label => {
+            selectedVariant = variants.find(variant => variant.label === label);
+            updateSelection();
+        });
+    } else {
+        elements.configurationSection.hidden = true;
+        selectVariant();
+    }
+
+    function updateSelection() {
+        const price = selectedVariant?.price;
+        const stock = selectedVariant?.stock;
+        elements.price.textContent = price == null ? "Price not confirmed" : window.formatPrice(price);
+        elements.availability.textContent = selectedVariant?.availability === "in_stock"
+            ? `${stock} available`
+            : selectedVariant?.availability === "out_of_stock"
+                ? "Currently unavailable"
+                : "Availability not confirmed";
+        elements.selectedColour.textContent = selectedColour ? `Selected finish: ${selectedColour}` : "";
+        elements.selectedStorage.textContent = selectedStorage ? `Selected capacity: ${selectedStorage}` : "";
+        const canPurchase = selectedVariant?.availability === "in_stock" &&
+            Number(stock) > 0 && price != null;
+        elements.add.disabled = !canPurchase;
+        elements.add.textContent = canPurchase ? "Add to Bag" : "Not currently available";
+        if (quantity > Number(stock)) {
+            quantity = Math.max(1, Number(stock) || 1);
+            elements.quantity.textContent = String(quantity);
         }
-    );
-
-    if (colourValues.length > 0) {
-        elements.colourOptions.querySelector("button")?.click();
-    } else {
-        elements.colourOptions.textContent =
-            "Colour options not verified yet.";
-        elements.selectedColour.textContent = "";
+        elements.increase.disabled = !canPurchase || quantity >= Number(stock);
     }
-
-    if (storageValues.length > 0) {
-        elements.storageOptions.querySelector("button")?.click();
-    } else {
-        elements.storageOptions.textContent =
-            "Storage options not verified yet.";
-        elements.selectedStorage.textContent = "";
-    }
-
-    // Render technical specifications.
-    function renderSpecifications() {
-        elements.specContainer.replaceChildren();
-
-        if (!details?.sections?.length) {
-            const message = document.createElement("p");
-
-            message.textContent =
-                "Official specifications for this product are being verified. Please check again later.";
-
-            elements.specContainer.appendChild(message);
-            return;
-        }
-
-        details.sections.forEach(section => {
-            const article = document.createElement("article");
-            article.className = "specification-card";
-
-            const heading = document.createElement("h3");
-            heading.textContent = section.title;
-
-            article.appendChild(heading);
-
-            const list = document.createElement("dl");
-            list.className = "specification-list";
-
-            Object.entries(section.specs || {}).forEach(
-                ([label, value]) => {
-                    const row = document.createElement("div");
-                    row.className = "specification-row";
-
-                    const term = document.createElement("dt");
-                    term.textContent = label;
-
-                    const description = document.createElement("dd");
-                    description.textContent = value;
-
-                    row.append(term, description);
-                    list.appendChild(row);
-                }
-            );
-
-            article.appendChild(list);
-            elements.specContainer.appendChild(article);
-        });
-    }
-
-    renderSpecifications();
-
-    // Product images.
-    elements.thumbnails.replaceChildren();
-
-    const imageList = details?.images || [];
-
-    if (imageList.length > 0) {
-        elements.image.src = imageList[0];
-        elements.image.alt = product.name;
-
-        imageList.forEach((url, index) => {
-            const thumbnail = document.createElement("button");
-
-            thumbnail.type = "button";
-            thumbnail.className = "product-thumbnail";
-
-            const image = document.createElement("img");
-            image.src = url;
-            image.alt = product.name + " view " + (index + 1);
-
-            thumbnail.appendChild(image);
-
-            thumbnail.addEventListener("click", () => {
-                elements.image.src = url;
-            });
-
-            elements.thumbnails.appendChild(thumbnail);
-        });
-    } else {
-        elements.image.removeAttribute("src");
-        elements.image.alt =
-            product.name + " image not available";
-
-        elements.thumbnails.textContent =
-            "Verified Apple product images will be added after verification.";
-    }
-
-    // Specification heading.
-    elements.specTitle.textContent =
-        product.name + " Technical Specifications";
-
-    // Box contents.
-    elements.boxContents.replaceChildren();
-
-    const boxItems = details?.boxContents || [];
-
-    if (boxItems.length > 0) {
-        const list = document.createElement("ul");
-
-        boxItems.forEach(item => {
-            const li = document.createElement("li");
-            li.textContent = item;
-            list.appendChild(li);
-        });
-
-        elements.boxContents.appendChild(list);
-    } else {
-        elements.boxContents.textContent =
-            "Box contents not verified yet.";
-    }
-
-    // Official source.
-    elements.source.href =
-        details?.source || "https://www.apple.com/in/";
-
-    elements.source.target = "_blank";
-    elements.source.rel = "noopener noreferrer";
-
-    // Quantity controls.
-    elements.quantity.textContent = quantity;
 
     elements.decrease.addEventListener("click", () => {
         quantity = Math.max(1, quantity - 1);
-        elements.quantity.textContent = quantity;
+        elements.quantity.textContent = String(quantity);
+        updateSelection();
     });
-
     elements.increase.addEventListener("click", () => {
+        if (selectedVariant?.availability !== "in_stock" || quantity >= Number(selectedVariant.stock)) return;
         quantity += 1;
-        elements.quantity.textContent = quantity;
+        elements.quantity.textContent = String(quantity);
+        updateSelection();
     });
 
-    // Add product to cart.
-    elements.addCart.addEventListener("click", () => {
-        if (typeof addToCart !== "function") {
-            elements.message.textContent =
-                "Cart service is currently unavailable.";
-            return;
+    elements.specs.replaceChildren();
+    const specifications = Array.isArray(product.specifications) ? product.specifications : [];
+    if (!specifications.length) {
+        const empty = document.createElement("p");
+        empty.className = "product-description";
+        empty.textContent = "Technical specifications have not been verified for this listing.";
+        elements.specs.appendChild(empty);
+    } else {
+        specifications.forEach(specification => {
+            const card = document.createElement("article");
+            card.className = "specification-card";
+            const heading = document.createElement("h3");
+            heading.textContent = specification.title || "Product detail";
+            const value = document.createElement("p");
+            value.textContent = specification.value || "Not confirmed";
+            card.append(heading, value);
+            elements.specs.appendChild(card);
+        });
+    }
+    elements.box.textContent = "Package contents vary by model and region. Confirm included items on Apple's product page.";
+
+    elements.add.addEventListener("click", async () => {
+        try {
+            await window.addToCart(
+                { ...product, image: product.imageUrl },
+                quantity,
+                {
+                    variantId: selectedVariant?.id,
+                    colour: selectedVariant?.colour || "",
+                    storage: selectedVariant?.storage || "",
+                    price: selectedVariant?.price,
+                    availability: selectedVariant?.availability,
+                    stock: selectedVariant?.stock
+                }
+            );
+            elements.message.textContent = `${product.name} added to your bag.`;
+        } catch (error) {
+            elements.message.textContent = error.message;
+            console.error("Unable to add product to bag:", error);
         }
-
-        const variant = [
-            selectedColour,
-            selectedStorage
-        ].filter(Boolean).join(" / ");
-
-        addToCart(
-            product.id,
-            product.name,
-            price,
-            quantity,
-            variant
-        );
-
-        elements.message.textContent =
-            product.name + " added to your cart.";
     });
 });

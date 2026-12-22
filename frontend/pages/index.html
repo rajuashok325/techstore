@@ -1,154 +1,108 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>TechStore | Premium Technology</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Discover Apple's latest devices and accessories at TechStore.">
+    <title>TechStore — A closer look at Apple</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
-
 <body>
-
-    <!-- NAVIGATION -->
-    <header class="site-header">
-        <nav class="navbar">
-
-            <a href="index.html" class="logo">TechStore.</a>
-
-            <div class="nav-links">
-                <a href="index.html">Home</a>
-                <a href="products.html">Products</a>
-                <a href="login.html">Login</a>
-                <a href="register.html">Register</a>
-                <a href="cart.html">Cart</a>
+    <div data-site-header></div>
+    <main id="main">
+        <section class="hero-home">
+            <div class="hero-copy">
+                <p class="eyebrow">Meet the current iPhone collection</p>
+                <h1 class="headline">A little more<br>you.</h1>
+                <p class="subhead">Explore the latest iPhone family, thoughtfully selected for every day.</p>
+                <div class="button-row">
+                    <a class="button" href="products.html?category=iPhone">Explore iPhone</a>
+                    <a class="text-link" href="product.html?id=201">Discover iPhone 18 Pro →</a>
+                </div>
             </div>
+            <img class="hero-device" src="https://www.apple.com/v/iphone/home/cl/images/overview/priority-router/hero_iphone_18_pro__faygyzbu2yq2_large.jpg" alt="iPhone 18 Pro, official Apple product image" fetchpriority="high">
+        </section>
 
+        <nav class="category-ribbon" aria-label="Shop by category">
+            <div class="category-ribbon-inner">
+                <a href="products.html?category=iPhone"><span class="category-glyph" aria-hidden="true">▯</span>iPhone</a>
+                <a href="products.html?category=Mac"><span class="category-glyph" aria-hidden="true">▱</span>Mac</a>
+                <a href="products.html?category=iPad"><span class="category-glyph" aria-hidden="true">▯</span>iPad</a>
+                <a href="products.html?category=Apple%20Watch"><span class="category-glyph" aria-hidden="true">◷</span>Watch</a>
+                <a href="products.html?category=AirPods"><span class="category-glyph" aria-hidden="true">◖</span>AirPods</a>
+                <a href="products.html?category=Apple%20Vision"><span class="category-glyph" aria-hidden="true">◉</span>Vision</a>
+                <a href="products.html?category=Accessories"><span class="category-glyph" aria-hidden="true">⌁</span>Accessories</a>
+            </div>
         </nav>
-    </header>
 
-    <!-- HERO SECTION -->
-    <main>
-
-        <section class="hero">
-            <div class="hero-content">
-
-                <p class="eyebrow">THE FUTURE OF TECHNOLOGY</p>
-
-                <h1>
-                    Innovation in<br>
-                    Every Detail.
-                </h1>
-
-                <p>
-                    Discover premium technology designed to
-                    transform your everyday experience.
-                </p>
-
-                <a href="products.html" class="btn">
-                    Explore Products
-                </a>
-
+        <section class="product-story dark reveal">
+            <div class="story-copy">
+                <p class="eyebrow">MacBook Air</p>
+                <h2 class="headline">Light work.<br>Big ideas.</h2>
+                <p class="subhead">A portable Mac notebook with the M5 chip.</p>
+                <div class="button-row story-buttons">
+                    <a class="button" href="products.html?category=Mac">Explore Mac</a>
+                    <a class="text-link" href="product.html?id=205">Meet MacBook Air →</a>
+                </div>
             </div>
+            <img class="story-image" src="https://www.apple.com/v/macbook-air/z/images/overview/hero/hero_static__c9sislzzicq6_large.png" alt="MacBook Air in sky blue, official Apple product image" loading="lazy" decoding="async">
         </section>
 
-        <!-- FEATURED PRODUCTS -->
-        <section class="featured-section" id="products">
-
-            <div class="section-heading">
-                <p class="eyebrow">OUR COLLECTION</p>
-                <h2>Designed to Inspire.</h2>
-                <p>Explore technology that makes a difference.</p>
-            </div>
-
-            <div class="featured-grid">
-
-                <article class="featured-card">
-                    <div class="featured-image">📱</div>
-                    <h3>iPhone</h3>
-                    <p>Powerful performance. Beautiful design.</p>
-                    <a href="products.html">Explore iPhone →</a>
-                </article>
-
-                <article class="featured-card">
-                    <div class="featured-image">💻</div>
-                    <h3>Mac</h3>
-                    <p>Performance for everything you do.</p>
-                    <a href="products.html">Explore Mac →</a>
-                </article>
-
-                <article class="featured-card">
-                    <div class="featured-image">⌚</div>
-                    <h3>Apple Watch</h3>
-                    <p>Your health and fitness companion.</p>
-                    <a href="products.html">Explore Watch →</a>
-                </article>
-
-                <article class="featured-card">
-                    <div class="featured-image">🎧</div>
-                    <h3>AirPods</h3>
-                    <p>Experience exceptional sound.</p>
-                    <a href="products.html">Explore Audio →</a>
-                </article>
-
-            </div>
-
-            <div class="all-products">
-                <a href="products.html" class="btn">
-                    View All Products
-                </a>
-            </div>
-
-        </section>
-
-        <!-- PROMOTION SECTION -->
-        <section class="promo-section">
-
-            <p class="eyebrow">TECHSTORE COLLECTION</p>
-
-            <h2>Technology. Simplified.</h2>
-
-            <p>
-                Find your next favourite device from our
-                growing technology collection.
-            </p>
-
-            <a href="products.html" class="btn">
-                Shop Now
-            </a>
-
-        </section>
-
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="site-footer">
-
-        <div class="footer-content">
-            <h2>TechStore.</h2>
-
-            <p>
-                Discover innovation. Experience technology.
-            </p>
-
-            <div class="footer-links">
-                <a href="index.html">Home</a>
-                <a href="products.html">Products</a>
-                <a href="login.html">Login</a>
-                <a href="cart.html">Cart</a>
-            </div>
-
-            <p class="copyright">
-                © 2026 TechStore. All rights reserved.
-            </p>
+        <div class="story-split">
+            <section class="product-story reveal">
+                <div class="story-copy">
+                    <p class="eyebrow">iPad Pro</p>
+                    <h2 class="headline">Create without<br>the desk.</h2>
+                    <p class="subhead">M5 performance on an expansive Ultra Retina XDR display.</p>
+                    <a class="text-link" href="product.html?id=206">Explore iPad Pro →</a>
+                </div>
+                <img class="story-image" src="https://www.apple.com/v/ipad-pro/aw/images/overview/hero/hero_endframe__du5kcy4qnxkm_large.jpg" alt="iPad Pro with its display visible, official Apple product image" loading="lazy" decoding="async">
+            </section>
+            <section class="product-story dark reveal">
+                <div class="story-copy">
+                    <p class="eyebrow">Apple Watch Series 12</p>
+                    <h2 class="headline">A healthier<br>kind of day.</h2>
+                    <p class="subhead">Health, fitness and safety features, right on your wrist.</p>
+                    <a class="text-link" href="products.html?category=Apple%20Watch">Explore Apple Watch →</a>
+                </div>
+                <img class="story-image" src="https://www.apple.com/v/apple-watch-series-12/b/images/overview/media-hero/hero_static__ez4ez8lfb9oy_xlarge.avif" alt="Apple Watch Series 12, official Apple product image" loading="lazy" decoding="async">
+            </section>
         </div>
 
-    </footer>
+        <section class="feature-band reveal">
+            <div>
+                <p class="eyebrow">Sound, made personal</p>
+                <h2>Find your quiet.<br>Or your next song.</h2>
+                <p>Explore AirPods Pro 3 and a broader lineup of Apple audio.</p>
+                <a class="text-link" href="product.html?id=209">Discover AirPods Pro 3 →</a>
+            </div>
+            <img src="https://www.apple.com/v/airpods/ag/images/overview/hero_endframe__calpooy4ucr6_large.jpg" alt="AirPods Pro 3, official Apple product image" loading="lazy" decoding="async">
+        </section>
 
+        <section class="product-story reveal">
+            <div class="story-copy">
+                <p class="eyebrow">Apple Vision Pro</p>
+                <h2 class="headline">A new dimension<br>for your space.</h2>
+                <p class="subhead">See how spatial computing brings digital experiences into your surroundings.</p>
+                <a class="text-link" href="product.html?id=211">Explore Apple Vision Pro →</a>
+            </div>
+            <img class="story-image" src="https://www.apple.com/v/apple-vision-pro/l/images/overview/hero/hero__cvgr5aj1ttsi_large.jpg" alt="Apple Vision Pro with Dual Knit Band, official Apple product image" loading="lazy" decoding="async">
+        </section>
+
+        <section class="feature-band reveal">
+            <img src="https://www.apple.com/v/apple-tv-4k/ap/images/overview/welcome/hero__fwxqo8gh62ye_large.jpg" alt="Apple TV 4K and Siri Remote, official Apple product image" loading="lazy" decoding="async">
+            <div>
+                <p class="eyebrow">Home, in a different light</p>
+                <h2>Small details.<br>Room-filling sound.</h2>
+                <p>Discover Apple TV 4K, HomePod mini 2 and a few thoughtful everyday essentials.</p>
+                <a class="text-link" href="products.html">Explore the collection →</a>
+            </div>
+        </section>
+        <div class="button-row home-collection-link">
+            <a class="button button-secondary" href="products.html">Browse all products</a>
+        </div>
+    </main>
+    <div data-site-footer></div>
     <script src="../js/app.js"></script>
-
 </body>
 </html>
-

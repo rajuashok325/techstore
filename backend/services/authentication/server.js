@@ -1,158 +1,80 @@
+require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
-require("dotenv").config();
+const helmet = require("helmet");
+const { rateLimit } = require("express-rate-limit");
+const db = require("./db");
+const { createAuthRoutes } = require("./routes/auth");
 
+const PORT = Number(process.env.PORT || 3001);
+const HOST = process.env.SERVICE_HOST || "127.0.0.1";
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET || Buffer.byteLength(JWT_SECRET) < 32) {
+    throw new Error("JWT_SECRET must be configured with at least 32 bytes.");
+}
+
+const origins = (process.env.CORS_ORIGIN || "").split(",").map(value => value.trim()).filter(Boolean);
 const app = express();
-const PORT = process.env.PORT || 3001;
-
-app.use(cors());
-app.use(express.json());
-
-// Temporary in-memory user storage.
-// Data will reset whenever the server restarts.
-const users = [];
-
-// Health check
-app.get("/health", (req, res) => {
-    res.json({
-        success: true,
-        service: "TechStore Authentication Service",
-        message: "Authentication service is running"
-    });
-});
-
-// Register API
-app.post("/api/auth/register", async (req, res) => {
-    try {
-        const { name, email, password } = req.body;
-
-        if (!name || !email || !password) {
-            return res.status(400).json({
-                success: false,
-                message: "Name, email and password are required"
-            });
-        }
-
-        if (password.length < 8) {
-            return res.status(400).json({
-                success: false,
-                message: "Password must contain at least 8 characters"
-            });
-        }
-
-        const normalizedEmail = email.trim().toLowerCase();
-
-        const existingUser = users.find(
-            user => user.email === normalizedEmail
-        );
-
-        if (existingUser) {
-            return res.status(409).json({
-                success: false,
-                message: "Email is already registered"
-            });
-        }
-
-        const hashedPassword = await bcrypt.hash(password, 10);
-
-        const newUser = {
-            id: users.length + 1,
-            name: name.trim(),
-            email: normalizedEmail,
-            password: hashedPassword
-        };
-
-        users.push(newUser);
-
-        res.status(201).json({
-            success: true,
-            message: "Registration successful",
-            user: {
-                id: newUser.id,
-                name: newUser.name,
-                email: newUser.email
-            }
-        });
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: "Registration failed"
-        });
+app.disable("x-powered-by");
+app.set("trust proxy", 1);
+app.use(helmet());
+app.use(cors({
+    origin(origin, callback) {
+        if (!origin || origins.includes(origin)) return callback(null, true);
+        return callback(new Error("Origin is not allowed by CORS"));
     }
+}));
+app.use(express.json({ limit: "32kb" }));
+
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { success: false, message: "Too many sign-in attempts. Try again later." }
+});
+const registerLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 5,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { success: false, message: "Too many registration attempts. Try again later." }
 });
 
-// Login API
-app.post("/api/auth/login", async (req, res) => {
+async function health(req, res) {
     try {
-        const { email, password } = req.body;
-
-        if (!email || !password) {
-            return res.status(400).json({
-                success: false,
-                message: "Email and password are required"
-            });
-        }
-
-        const normalizedEmail = email.trim().toLowerCase();
-
-        const user = users.find(
-            item => item.email === normalizedEmail
-        );
-
-        if (!user) {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid email or password"
-            });
-        }
-
-        const passwordMatch = await bcrypt.compare(
-            password,
-            user.password
-        );
-
-        if (!passwordMatch) {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid email or password"
-            });
-        }
-
-        const token = jwt.sign(
-            {
-                id: user.id,
-                email: user.email
-            },
-            process.env.JWT_SECRET || "temporary-development-secret",
-            { expiresIn: "1h" }
-        );
-
-        res.json({
-            success: true,
-            message: "Login successful",
-            token,
-            user: {
-                id: user.id,
-                name: user.name,
-                email: user.email
-            }
-        });
+        await db.query("SELECT 1");
+        return res.json({ success: true, service: "authentication", database: "connected" });
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: "Login failed"
-        });
+        console.error("Authentication database health check failed:", error.message);
+        return res.status(503).json({ success: false, service: "authentication", database: "unavailable" });
     }
+}
+app.get("/health", health);
+app.get("/api/auth/health", health);
+app.use("/api/auth", createAuthRoutes({ db, secret: JWT_SECRET, loginLimiter, registerLimiter }));
+
+app.use((error, req, res, next) => {
+    if (res.headersSent) return next(error);
+    if (error.type === "entity.too.large") {
+        return res.status(413).json({ success: false, message: "Request body is too large" });
+    }
+    if (error.message === "Origin is not allowed by CORS") {
+        return res.status(403).json({ success: false, message: "Origin is not allowed" });
+    }
+    console.error("Authentication request failed:", error.message);
+    return res.status(500).json({ success: false, message: "Authentication service error" });
 });
 
-// Start server
-app.listen(PORT, "0.0.0.0", () => {
-    console.log(
-        `Authentication Service running on port ${PORT}`
-    );
+const server = app.listen(PORT, HOST, () => {
+    console.log(`Authentication Service listening on ${HOST}:${PORT}`);
 });
 
+function shutdown() {
+    server.close(() => db.end().finally(() => process.exit(0)));
+}
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);
 
+module.exports = app;

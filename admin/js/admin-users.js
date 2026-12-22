@@ -1,5 +1,5 @@
 
-const USER_API = "http://localhost:3002/api";
+const USER_API = "/api";
 const token = localStorage.getItem("techstore_token");
 
 const userTableBody = document.getElementById("userTableBody");
