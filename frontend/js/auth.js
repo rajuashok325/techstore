@@ -2,7 +2,7 @@
 // TechStore Authentication
 
 // Backend Authentication API URL
-const AUTH_API = "http://localhost:3001/api/auth";
+const AUTH_API = "/api/auth";
 
 // Login Form
 const loginForm = document.getElementById("loginForm");
