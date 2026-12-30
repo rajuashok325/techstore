@@ -1,5 +1,5 @@
 
-const products = [
+let products = [
     // AIRPODS
     { id: 101, name: "AirPods 5", category: "AirPods", icon: "🎧" },
     { id: 102, name: "AirPods Pro 3", category: "AirPods", icon: "🎧" },
@@ -141,7 +141,7 @@ function displayProducts(items) {
 
         const img = document.createElement("img");
 
-        img.src = productImages[product.category] ||
+        img.src = product.image_url || productImages[product.category] ||
             productImages["Accessories"];
 
         img.alt = product.name;
@@ -221,7 +221,41 @@ function filterProducts() {
 productSearch.addEventListener("input", filterProducts);
 categoryFilter.addEventListener("change", filterProducts);
 
-// INITIAL DISPLAY
-displayProducts(products);
+// INITIAL DISPLAY AND DATABASE API
+const fallbackProducts = [...products];
 
-console.log(`TechStore: ${products.length} products loaded successfully`);
+async function loadProducts() {
+    try {
+        const response = await fetch("/api/products");
+
+        if (!response.ok) {
+            throw new Error("Product API unavailable");
+        }
+
+        const databaseProducts = await response.json();
+
+        if (Array.isArray(databaseProducts) && databaseProducts.length > 0) {
+            products = databaseProducts.map(product => {
+                const existing = fallbackProducts.find(
+                    item => Number(item.id) === Number(product.id)
+                );
+
+                return {
+                    ...product,
+                    icon: existing?.icon || "📦"
+                };
+            });
+        } else {
+            products = fallbackProducts;
+        }
+    } catch (error) {
+        console.warn("Using local product catalogue:", error.message);
+        products = fallbackProducts;
+    }
+
+    filterProducts();
+
+    console.log(`TechStore: ${products.length} products loaded`);
+}
+
+loadProducts();

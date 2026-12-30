@@ -1,81 +1,73 @@
-
+require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
-require("dotenv").config();
+const pool = require("./db");
 
 const app = express();
-const PORT = process.env.PORT || 3003;
 
 app.use(cors());
 app.use(express.json());
 
-// Temporary product catalogue.
-// PostgreSQL integration will be added in the database phase.
-const products = [
-    {
-        id: 101,
-        name: "iPhone",
-        category: "iPhone",
-        description: "Explore Apple iPhone products.",
-        price: 0,
-        stock: 10
-    },
-    {
-        id: 102,
-        name: "MacBook",
-        category: "Mac",
-        description: "Explore Apple Mac products.",
-        price: 0,
-        stock: 5
-    },
-    {
-        id: 103,
-        name: "iPad",
-        category: "iPad",
-        description: "Explore Apple iPad products.",
-        price: 0,
-        stock: 8
+app.get("/health", async (req, res) => {
+    try {
+        await pool.query("SELECT 1");
+        res.json({ status: "OK", service: "Product Service", database: "Connected" });
+    } catch (error) {
+        res.status(500).json({ status: "ERROR", database: "Disconnected" });
     }
-];
-
-// Health check
-app.get("/health", (req, res) => {
-    res.json({
-        success: true,
-        service: "TechStore Product Service",
-        message: "Product service is running"
-    });
 });
 
-// Get all products
-app.get("/api/products", (req, res) => {
-    res.json({
-        success: true,
-        count: products.length,
-        products
-    });
-});
+const productQuery = `
+    SELECT
+        p.id,
+        p.name,
+        c.name AS category,
+        p.description,
+        p.price,
+        p.image_url,
+        COALESCE(SUM(i.quantity), 0)::int AS stock
+    FROM products p
+    LEFT JOIN categories c ON c.id = p.category_id
+    LEFT JOIN product_variants pv ON pv.product_id = p.id
+    LEFT JOIN inventory i ON i.variant_id = pv.id
+`;
 
-// Get product by ID
-app.get("/api/products/:id", (req, res) => {
-    const product = products.find(
-        item => item.id === Number(req.params.id)
-    );
+app.get("/api/products", async (req, res) => {
+    try {
+        const result = await pool.query(`
+            ${productQuery}
+            GROUP BY p.id, c.name
+            ORDER BY p.id
+        `);
 
-    if (!product) {
-        return res.status(404).json({
-            success: false,
-            message: "Product not found"
-        });
+        res.json(result.rows);
+    } catch (error) {
+        console.error("Get products error:", error.message);
+        res.status(500).json({ message: "Failed to fetch products" });
     }
-
-    res.json({
-        success: true,
-        product
-    });
 });
 
-// Start server
-app.listen(PORT, "0.0.0.0", () => {
+app.get("/api/products/:id", async (req, res) => {
+    try {
+        const result = await pool.query(`
+            ${productQuery}
+            WHERE p.id = $1
+            GROUP BY p.id, c.name
+        `, [req.params.id]);
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({ message: "Product not found" });
+        }
+
+        res.json(result.rows[0]);
+    } catch (error) {
+        console.error("Get product error:", error.message);
+        res.status(500).json({ message: "Failed to fetch product" });
+    }
+});
+
+const PORT = process.env.PORT || 3003;
+
+app.listen(PORT, () => {
     console.log(`Product Service running on port ${PORT}`);
 });

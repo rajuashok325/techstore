@@ -1,9 +1,10 @@
-
 const express = require("express");
 const cors = require("cors");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 require("dotenv").config();
+
+const pool = require("./db");
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -11,20 +12,22 @@ const PORT = process.env.PORT || 3001;
 app.use(cors());
 app.use(express.json());
 
-// Temporary in-memory user storage.
-// Data will reset whenever the server restarts.
-const users = [];
-
-// Health check
-app.get("/health", (req, res) => {
-    res.json({
-        success: true,
-        service: "TechStore Authentication Service",
-        message: "Authentication service is running"
-    });
+app.get("/health", async (req, res) => {
+    try {
+        await pool.query("SELECT 1");
+        res.json({
+            success: true,
+            service: "TechStore Authentication Service",
+            database: "connected"
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            database: "disconnected"
+        });
+    }
 });
 
-// Register API
 app.post("/api/auth/register", async (req, res) => {
     try {
         const { name, email, password } = req.body;
@@ -45,38 +48,31 @@ app.post("/api/auth/register", async (req, res) => {
 
         const normalizedEmail = email.trim().toLowerCase();
 
-        const existingUser = users.find(
-            user => user.email === normalizedEmail
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const result = await pool.query(
+            `INSERT INTO users (name, email, password)
+             VALUES ($1, $2, $3)
+             RETURNING id, name, email`,
+            [name.trim(), normalizedEmail, hashedPassword]
         );
 
-        if (existingUser) {
+        res.status(201).json({
+            success: true,
+            message: "Registration successful",
+            user: result.rows[0]
+        });
+
+    } catch (error) {
+        console.error("Register error:", error.message);
+
+        if (error.code === "23505") {
             return res.status(409).json({
                 success: false,
                 message: "Email is already registered"
             });
         }
 
-        const hashedPassword = await bcrypt.hash(password, 10);
-
-        const newUser = {
-            id: users.length + 1,
-            name: name.trim(),
-            email: normalizedEmail,
-            password: hashedPassword
-        };
-
-        users.push(newUser);
-
-        res.status(201).json({
-            success: true,
-            message: "Registration successful",
-            user: {
-                id: newUser.id,
-                name: newUser.name,
-                email: newUser.email
-            }
-        });
-    } catch (error) {
         res.status(500).json({
             success: false,
             message: "Registration failed"
@@ -84,7 +80,6 @@ app.post("/api/auth/register", async (req, res) => {
     }
 });
 
-// Login API
 app.post("/api/auth/login", async (req, res) => {
     try {
         const { email, password } = req.body;
@@ -96,25 +91,14 @@ app.post("/api/auth/login", async (req, res) => {
             });
         }
 
-        const normalizedEmail = email.trim().toLowerCase();
-
-        const user = users.find(
-            item => item.email === normalizedEmail
+        const result = await pool.query(
+            "SELECT id, name, email, password FROM users WHERE email = $1",
+            [email.trim().toLowerCase()]
         );
 
-        if (!user) {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid email or password"
-            });
-        }
+        const user = result.rows[0];
 
-        const passwordMatch = await bcrypt.compare(
-            password,
-            user.password
-        );
-
-        if (!passwordMatch) {
+        if (!user || !(await bcrypt.compare(password, user.password))) {
             return res.status(401).json({
                 success: false,
                 message: "Invalid email or password"
@@ -122,11 +106,8 @@ app.post("/api/auth/login", async (req, res) => {
         }
 
         const token = jwt.sign(
-            {
-                id: user.id,
-                email: user.email
-            },
-            process.env.JWT_SECRET || "temporary-development-secret",
+            { id: user.id, email: user.email },
+            process.env.JWT_SECRET,
             { expiresIn: "1h" }
         );
 
@@ -140,7 +121,9 @@ app.post("/api/auth/login", async (req, res) => {
                 email: user.email
             }
         });
+
     } catch (error) {
+        console.error("Login error:", error.message);
         res.status(500).json({
             success: false,
             message: "Login failed"
@@ -148,11 +131,6 @@ app.post("/api/auth/login", async (req, res) => {
     }
 });
 
-// Start server
 app.listen(PORT, "0.0.0.0", () => {
-    console.log(
-        `Authentication Service running on port ${PORT}`
-    );
+    console.log(`Authentication Service running on port ${PORT}`);
 });
-
-

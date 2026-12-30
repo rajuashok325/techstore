@@ -6,13 +6,24 @@ document.addEventListener("DOMContentLoaded", () => {
     const params = new URLSearchParams(window.location.search);
     const productId = Number(params.get("id"));
 
-    // products.js uses "const products", not necessarily window.products.
+    // Read the product selected from the Products page.
     const productList =
         typeof products !== "undefined" ? products : [];
 
-    const product = productList.find(
-        item => Number(item.id) === productId
-    );
+    let selectedProduct = null;
+
+    try {
+        selectedProduct = JSON.parse(
+            localStorage.getItem("techstore_selected_product") || "null"
+        );
+    } catch (error) {
+        console.warn("Could not read selected product:", error);
+    }
+
+    const product =
+        selectedProduct && Number(selectedProduct.id) === productId
+            ? selectedProduct
+            : productList.find(item => Number(item.id) === productId);
 
     const elements = {
         name: document.getElementById("productName"),

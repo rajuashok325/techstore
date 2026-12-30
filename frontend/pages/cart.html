@@ -320,8 +320,10 @@
         displayCart();
     }
 
-    function checkout() {
-        if (getCart().length === 0) {
+    async function checkout() {
+        const cart = getCart();
+
+        if (cart.length === 0) {
             alert("Your cart is empty!");
             return;
         }
@@ -331,7 +333,63 @@
             return;
         }
 
-        alert("Checkout will be available after backend integration.");
+        const token = localStorage.getItem("techstore_token");
+
+        if (!token) {
+            alert("Please login before checkout.");
+            window.location.href = "login.html";
+            return;
+        }
+
+        const shippingAddress = prompt("Enter your complete shipping address:");
+
+        if (!shippingAddress || !shippingAddress.trim()) {
+            alert("Shipping address is required.");
+            return;
+        }
+
+        const button = document.querySelector(".checkout-btn");
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Placing Order...";
+        }
+
+        try {
+            const response = await fetch("/api/orders", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    items: cart.map(item => ({
+                        productId: item.productId,
+                        quantity: item.quantity,
+                        price: item.price
+                    })),
+                    totalAmount: getCartTotal(),
+                    shippingAddress: shippingAddress.trim()
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Order placement failed");
+            }
+
+            localStorage.removeItem("techstore_cart");
+            alert("Order placed successfully! Order ID: " + data.order.id);
+            window.location.reload();
+
+        } catch (error) {
+            alert("Checkout failed: " + error.message);
+        } finally {
+            if (button) {
+                button.disabled = false;
+                button.textContent = "Proceed to Checkout";
+            }
+        }
     }
 
     displayCart();
